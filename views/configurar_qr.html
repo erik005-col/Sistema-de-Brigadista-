@@ -3,54 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGEB - Módulo 3.1 Configuración Código QR</title>
+    <title>SIGEB - Módulo 3.1 Configuración QR</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { background-color: #f4f6f9; }
+        .card-custom { border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+    </style>
 </head>
-<body class="bg-light">
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand" href="#">SIGEB | Ejido Ricardo Flores Magón</a>
-            <span class="navbar-text text-white-50">Módulo 3.1: Configuración QR</span>
-        </div>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary px-3 shadow-sm">
+        <a class="navbar-brand fw-bold" href="#">SIGEB - Panel Administrativo</a>
     </nav>
 
-    <!-- Contenido Principal -->
-    <div class="container mt-5 text-center">
+    <div class="container py-4">
         <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <h2 class="fw-bold text-dark mb-2">Generador de Código QR de Asistencia</h2>
-                <p class="text-muted mb-4">Apartado 3.1: Código QR oficial asignado al punto de control en el Ejido Ricardo Flores Magón para el registro de brigadistas.</p>
-                
-                <div class="card card-custom p-4 bg-white mb-4">
+            <div class="col-md-6 text-center">
+                <div class="card card-custom p-4 bg-white">
+                    <h3 class="fw-bold mb-2">Módulo 3.1: Configuración de Código QR</h3>
+                    <p class="text-muted small mb-4">Genera e imprime el código QR para la estación de marcaje en el Ejido Ricardo Flores Magón</p>
+
                     <div class="mb-3">
-                        <label for="urlDestino" class="form-label fw-bold">URL de Destino del Registro:</label>
-                        <input type="text" id="urlDestino" class="form-control text-center" value="https://tu-proyecto.onrender.com" readonly>
+                        <label class="form-label fw-bold">ID / Valor del Punto de Control:</label>
+                        <input type="text" id="qrText" class="form-control text-center" value="EJIDO-FLORES-MAGON-2026">
                     </div>
 
-                    <div class="my-3">
-                        <div class="qr-frame">
-                            <img id="qrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://tu-proyecto.onrender.com" alt="QR Asistencia SIGEB" class="img-fluid">
-                        </div>
-                    </div>
+                    <button class="btn btn-primary w-100 fw-bold mb-4" onclick="generarQR()">Generar Nuevo QR</button>
 
-                    <div class="mt-2">
-                        <p class="fw-bold text-primary mb-1">Punto de Control: Ejido Ricardo Flores Magón</p>
-                        <small class="text-muted d-block mb-3">Coordenadas de Referencia: 25.000000, -109.000000 (Radio: 300m)</small>
-                        <button onclick="window.print()" class="btn btn-primary px-4 py-2 font-weight-bold">🖨️ Imprimir Código QR para Sede</button>
-                    </div>
-                </div>
+                    <div id="qrcode" class="d-flex justify-content-center my-3"></div>
 
-                <div class="alert alert-info small" role="alert">
-                    <strong>Nota para la evaluación:</strong> Al imprimir o colocar este QR en la comunidad, los brigadistas podrán escanearlo con la cámara de sus teléfonos celulares para acceder a la pantalla de registro (Apartado 3.2).
+                    <button class="btn btn-outline-secondary btn-sm mt-3" onclick="window.print()">🖨️ Imprimir QR Oficial</button>
+                    
+                    <div class="mt-4">
+                        <a href="/" class="btn btn-link btn-sm">Ir a vista de Brigadista</a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <footer class="text-center py-4 footer mt-5">
-        <p class="mb-0">Proyecto de Servicio Social Universitario | Asesora: Dra. Ana Karina Ordoñez Melendrez</p>
-    </footer>
+    <script>
+        let qrObj = null;
+        function generarQR() {
+            const val = document.getElementById('qrText').value;
+            const container = document.getElementById('qrcode');
+            container.innerHTML = '';
+            qrObj = new QRCode(container, {
+                text: val,
+                width: 200,
+                height: 200
+            });
+        }
+        generarQR();
+    </script>
 </body>
 </html>

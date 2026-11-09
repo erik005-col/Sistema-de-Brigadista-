@@ -3,122 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGEB - Módulo 3.2 Registro Entrada/Salida</title>
+    <title>SIGEB - Registro de Asistencia</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-brand { font-weight: 700; letter-spacing: 1px; }
+        .card-custom { border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        #reader { border-radius: 12px; overflow: hidden; background: #000; }
+    </style>
 </head>
-<body class="bg-light">
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="#">SIGEB</a>
-            <span class="navbar-text text-white">Ejido Ricardo Flores Magón</span>
-        </div>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary px-3 shadow-sm">
+        <a class="navbar-brand" href="#">SIGEB</a>
+        <span class="navbar-text ms-auto text-white fw-bold d-none d-md-inline">Ejido Ricardo Flores Magón</span>
     </nav>
 
-    <!-- Formulario de Registro -->
-    <div class="container mt-4">
+    <div class="container py-4">
         <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-5 bg-white p-4 rounded card-custom">
-                <h3 class="text-center fw-bold mb-2 text-dark">Registro de Asistencia</h3>
-                <p class="text-center text-muted small mb-3">Módulo 3.2: Entrada y Salida con Geolocalización</p>
-                <hr>
+            <div class="col-md-6 col-lg-5">
+                <div class="card card-custom p-4 bg-white">
+                    <h3 class="text-center fw-bold text-dark mb-1">Registro de Asistencia</h3>
+                    <p class="text-center text-muted small mb-3">Módulo 3.2: Cámara QR y Validación GPS (300m)</p>
 
-                <form id="asistenciaForm">
-                    <div class="mb-3">
-                        <label for="brigadistaId" class="form-label fw-bold">Matrícula o ID del Brigadista:</label>
-                        <input type="text" class="form-control form-control-lg" id="brigadistaId" placeholder="Ej. 20261234" required>
+                    <!-- Lector de QR en tiempo real -->
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold text-secondary">Escanear Código QR Oficial:</label>
+                        <div id="reader" style="width: 100%; margin: auto;"></div>
+                        <div id="qr-result" class="alert alert-info mt-2 py-2 small d-none">QR Detectado correctamente</div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="tipoRegistro" class="form-label fw-bold">Tipo de Marcaje:</label>
-                        <select class="form-select form-select-lg" id="tipoRegistro">
-                            <option value="Entrada">🟢 Marcaje de ENTRADA</option>
-                            <option value="Salida">🔴 Marcaje de SALIDA</option>
-                        </select>
+                    <form id="formAsistencia">
+                        <div class="mb-3">
+                            <label for="matricula" class="form-label fw-semibold">Matrícula o ID del Brigadista:</label>
+                            <input type="text" class="form-control form-control-lg" id="matricula" placeholder="Ej. 20261234" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tipo" class="form-label fw-semibold">Tipo de Marcaje:</label>
+                            <select class="form-select form-select-lg" id="tipo" required>
+                                <option value="ENTRADA">🟢 Marcaje de ENTRADA</option>
+                                <option value="SALIDA">🔴 Marcaje de SALIDA</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" id="btnSubmit" class="btn btn-success btn-lg w-100 mt-2 fw-bold shadow-sm">
+                            📍 Confirmar y Registrar con GPS
+                        </button>
+                    </form>
+
+                    <div id="mensajeStatus" class="mt-3"></div>
+
+                    <div class="text-center mt-3">
+                        <a href="/historial" class="btn btn-link btn-sm text-decoration-none">Ver Historial de Registros</a>
                     </div>
-
-                    <button type="button" onclick="marcarAsistencia()" class="btn btn-success w-100 py-3 fw-bold fs-5 shadow-sm">
-                        📍 Registrar Asistencia con GPS
-                    </button>
-                </form>
-
-                <div id="statusContainer" class="mt-4 text-center"></div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Script de Integración con Navegador y Backend -->
     <script>
-        function marcarAsistencia() {
-            const brigadistaId = document.getElementById('brigadistaId').value.trim();
-            const tipoRegistro = document.getElementById('tipoRegistro').value;
-            const statusContainer = document.getElementById('statusContainer');
+        // Inicializar Escáner QR de Cámara
+        function onScanSuccess(decodedText) {
+            document.getElementById('matricula').value = decodedText;
+            const resDiv = document.getElementById('qr-result');
+            resDiv.classList.remove('d-none');
+            resDiv.innerText = `QR Escaneado: ${decodedText}`;
+        }
 
-            if (!brigadistaId) {
-                statusContainer.innerHTML = '<div class="alert alert-warning">Por favor ingresa tu matrícula de brigadista.</div>';
-                return;
-            }
+        const html5QrCode = new Html5Qrcode("reader");
+        html5QrCode.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            onScanSuccess
+        ).catch(err => {
+            console.log("Cámara no iniciada automáticamente o esperando selección:", err);
+        });
 
-            // Meta 3.3: Obtener geolocalización desde el navegador
+        // Enviar Marcaje con GPS
+        document.getElementById('formAsistencia').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmit');
+            const statusDiv = document.getElementById('mensajeStatus');
+            btn.disabled = true;
+            statusDiv.innerHTML = '<div class="alert alert-info text-center py-2">Obteniendo coordenadas GPS...</div>';
+
             if ("geolocation" in navigator) {
-                statusContainer.innerHTML = '<div class="alert alert-info">📡 Obteniendo coordenadas GPS de tu dispositivo...</div>';
-                
-                navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                        const latitude = position.coords.latitude;
-                        const longitude = position.coords.longitude;
-                        
-                        // Enviar coordenadas y datos al controlador backend (Meta 3.4)
-                        enviarAlBackend(brigadistaId, tipoRegistro, latitude, longitude);
-                    },
-                    (error) => {
-                        let mensajeError = "No se pudo obtener la ubicación.";
-                        if (error.code === error.PERMISSION_DENIED) {
-                            mensajeError = "Debes permitir el acceso a tu ubicación GPS en el navegador para marcar asistencia.";
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const data = {
+                        matricula: document.getElementById('matricula').value,
+                        tipo: document.getElementById('tipo').value,
+                        latitud: position.coords.latitude,
+                        longitud: position.coords.longitude
+                    };
+
+                    fetch('/api/asistencia/registro', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    })
+                    .then(res => res.json())
+                    .then(resData => {
+                        btn.disabled = false;
+                        if (resData.error) {
+                            statusDiv.innerHTML = `<div class="alert alert-danger text-center">${resData.error}</div>`;
+                        } else {
+                            statusDiv.innerHTML = `<div class="alert alert-success text-center"><strong>${resData.mensaje}</strong></div>`;
+                            document.getElementById('formAsistencia').reset();
                         }
-                        statusContainer.innerHTML = `<div class="alert alert-danger">❌ ${mensajeError}</div>`;
-                    },
-                    { enableHighAccuracy: true, timeout: 10000 }
-                );
+                    })
+                    .catch(() => {
+                        btn.disabled = false;
+                        statusDiv.innerHTML = '<div class="alert alert-danger text-center">Error al conectar con el servidor.</div>';
+                    });
+                }, function(err) {
+                    btn.disabled = false;
+                    statusDiv.innerHTML = '<div class="alert alert-warning text-center">Por favor, activa el GPS del celular para validar tu asistencia.</div>';
+                }, { enableHighAccuracy: true });
             } else {
-                statusContainer.innerHTML = '<div class="alert alert-danger">Tu dispositivo o navegador no soporta geolocalización.</div>';
+                btn.disabled = false;
+                statusDiv.innerHTML = '<div class="alert alert-danger text-center">Tu navegador no soporta Geolocalización.</div>';
             }
-        }
-
-        async function enviarAlBackend(id, tipo, lat, lon) {
-            const statusContainer = document.getElementById('statusContainer');
-            try {
-                const response = await fetch('/api/asistencia/registrar', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ brigadistaId: id, tipoRegistro: tipo, latitude: lat, longitude: lon })
-                });
-
-                const data = await response.json();
-
-                if (response.ok && data.exito) {
-                    statusContainer.innerHTML = `
-                        <div class="alert alert-success">
-                            <h5 class="fw-bold mb-1">¡Registro Exitoso!</h5>
-                            <p class="mb-0">${data.mensaje}</p>
-                            <small class="d-block mt-2 text-muted">Distancia al punto: ${data.distanciaMetros} metros</small>
-                        </div>
-                    `;
-                    document.getElementById('brigadistaId').value = '';
-                } else {
-                    // Meta 3.5: Notificación de fuera de área o discrepancia
-                    statusContainer.innerHTML = `
-                        <div class="alert alert-danger">
-                            <h5 class="fw-bold mb-1">Registro Denegado</h5>
-                            <p class="mb-0">${data.mensaje}</p>
-                        </div>
-                    `;
-                }
-            } catch (err) {
-                statusContainer.innerHTML = '<div class="alert alert-danger">Error de comunicación con el servidor. Intenta de nuevo.</div>';
-            }
-        }
+        });
     </script>
 </body>
 </html>
