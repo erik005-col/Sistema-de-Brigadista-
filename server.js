@@ -11,7 +11,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Conexión a MongoDB Atlas (opcional con respaldo local)
+// Conexión opcional a MongoDB Atlas
 const MONGO_URI = process.env.MONGO_URI;
 if (MONGO_URI) {
     mongoose.connect(MONGO_URI)
@@ -23,7 +23,7 @@ if (MONGO_URI) {
 const asistenciaRoutes = require('./src/routes/asistenciaRoutes');
 app.use('/api/asistencia', asistenciaRoutes);
 
-// Rutas de Vistas HTML
+// Vistas HTML
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'escaner_qr.html'));
 });

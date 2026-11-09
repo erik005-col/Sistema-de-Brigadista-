@@ -1,12 +1,10 @@
 const fs = require('fs');
 const path = require('path');
 
-// Coordenadas geográficas oficiales del Ejido Ricardo Flores Magón
 const EJIDO_LAT = 25.7904;
 const EJIDO_LON = -108.9958;
 const RADIO_PERMITIDO_METROS = 300;
 
-// Fórmula de Haversine para cálculo de distancia en metros
 function calcularDistanciaHaversine(lat1, lon1, lat2, lon2) {
     const R = 6371000;
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -24,7 +22,7 @@ exports.registrarAsistencia = (req, res) => {
     if (!matricula || !tipo || !latitud || !longitud) {
         return res.status(400).json({ 
             valido: false,
-            error: 'Información incompleta. Verifique que la lectura de QR y la señal GPS estén activas.' 
+            error: 'Información incompleta. Verifique la lectura de QR y señal GPS.' 
         });
     }
 
@@ -41,7 +39,7 @@ exports.registrarAsistencia = (req, res) => {
     if (!dentroDelRadio) {
         return res.status(403).json({
             valido: false,
-            error: `Registro rechazado: Ubicación fuera del perímetro permitido del Ejido Ricardo Flores Magón. Distancia actual: ${distanciaEntera} metros (Límite: ${RADIO_PERMITIDO_METROS}m).`,
+            error: `Ubicación fuera del perímetro del Ejido Ricardo Flores Magón. Distancia actual: ${distanciaEntera}m (Máximo permitido: ${RADIO_PERMITIDO_METROS}m).`,
             distancia: distanciaEntera
         });
     }
@@ -67,7 +65,7 @@ exports.registrarAsistencia = (req, res) => {
 
     return res.status(200).json({
         valido: true,
-        mensaje: `Registro de ${tipo} confirmado correctamente para el brigadista ${matricula}.`,
+        mensaje: `Registro de ${tipo} confirmado correctamente para la matrícula ${matricula}.`,
         registro
     });
 };

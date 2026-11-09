@@ -5,58 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIGEB - Sistema Integral de Brigadistas</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-    <style>
-        body { background-color: #f8f9fa; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        .navbar-brand { font-weight: 600; font-size: 1.1rem; }
-        .card-custom { border-radius: 8px; border: 1px solid #de2b2b00; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
-        #reader { border-radius: 6px; overflow: hidden; background: #000; min-height: 250px; }
-        .form-select, .form-control { border-radius: 6px; font-size: 0.95rem; }
-        .btn-primary-custom { background-color: #0d6efd; border-color: #0d6efd; border-radius: 6px; font-weight: 600; }
-    </style>
 </head>
 <body>
-    <nav class="navbar navbar-dark bg-dark px-3 shadow-sm">
-        <a class="navbar-brand" href="#">SIGEB | Control de Asistencia</a>
-        <span class="navbar-text ms-auto text-white-50 d-none d-md-inline" style="font-size: 0.85rem;">Ejido Ricardo Flores Magón</span>
+    <nav class="navbar navbar-dark navbar-sigeb px-3">
+        <a class="navbar-brand text-white" href="#">SIGEB | Control de Asistencia</a>
+        <span class="navbar-text text-white-50 ms-auto d-none d-md-inline small">Ejido Ricardo Flores Magón</span>
     </nav>
 
     <div class="container py-4">
         <div class="row justify-content-center">
             <div class="col-md-6 col-lg-5">
-                <div class="card card-custom p-4 bg-white">
+                <div class="card card-formal p-4">
                     <h5 class="text-center fw-bold text-dark mb-1">Registro de Brigadista</h5>
-                    <p class="text-center text-muted small mb-3">Escanee el código QR del Ejido para validar automáticamente su ubicación GPS</p>
+                    <p class="text-center text-muted small mb-4">Módulo de Lectura QR y Validación Geográfica</p>
 
-                    <!-- Lector QR -->
                     <div class="mb-3">
-                        <label class="form-label text-secondary small fw-bold">Cámara de Escaneo:</label>
-                        <div id="reader" style="width: 100%;"></div>
+                        <label class="form-label form-label-custom">Cámara de Escaneo</label>
+                        <div id="reader" class="scanner-container"></div>
                         <div id="qr-status" class="alert alert-secondary mt-2 py-2 small text-center">Aguardando lectura de código QR...</div>
                     </div>
 
                     <form id="formAsistencia">
                         <div class="mb-3">
-                            <label for="tipo" class="form-label text-secondary small fw-bold">Tipo de Registro:</label>
-                            <select class="form-select form-select-lg" id="tipo" required>
+                            <label for="tipo" class="form-label form-label-custom">Tipo de Marcaje</label>
+                            <select class="form-select" id="tipo" required>
                                 <option value="ENTRADA">Marcaje de ENTRADA</option>
                                 <option value="SALIDA">Marcaje de SALIDA</option>
                             </select>
                         </div>
 
                         <div class="mb-3">
-                            <label for="matricula" class="form-label text-secondary small fw-bold">Matrícula Detectada:</label>
+                            <label for="matricula" class="form-label form-label-custom">Matrícula Detectada</label>
                             <input type="text" class="form-control" id="matricula" placeholder="Esperando lectura de QR..." readonly required>
                         </div>
 
-                        <button type="submit" id="btnSubmit" class="btn btn-primary btn-primary-custom btn-lg w-100 mt-2">
+                        <button type="submit" id="btnSubmit" class="btn btn-sigeb w-100 mt-2">
                             Validar y Registrar Asistencia
                         </button>
                     </form>
 
                     <div id="mensajeStatus" class="mt-3"></div>
 
-                    <div class="text-center mt-3 pt-2 border-top">
+                    <div class="text-center mt-3 pt-3 border-top">
                         <a href="/historial" class="text-decoration-none small text-secondary">Consultar Historial de Registros</a>
                     </div>
                 </div>
@@ -64,81 +56,6 @@
         </div>
     </div>
 
-    <script>
-        let qrProcesado = false;
-
-        function ejecutarValidacionGeografica(matriculaLeida) {
-            const statusDiv = document.getElementById('mensajeStatus');
-            const qrStatusDiv = document.getElementById('qr-status');
-            
-            qrStatusDiv.className = "alert alert-info mt-2 py-2 small text-center";
-            qrStatusDiv.innerText = "Código QR detectado: " + matriculaLeida;
-            
-            statusDiv.innerHTML = '<div class="alert alert-info text-center py-2 small">Obteniendo posición GPS y verificando coordenadas del Ejido...</div>';
-
-            if (!("geolocation" in navigator)) {
-                statusDiv.innerHTML = '<div class="alert alert-danger text-center small">El dispositivo no soporta geolocalización.</div>';
-                return;
-            }
-
-            navigator.geolocation.getCurrentPosition(function(position) {
-                const payload = {
-                    matricula: matriculaLeida,
-                    tipo: document.getElementById('tipo').value,
-                    latitud: position.coords.latitude,
-                    longitud: position.coords.longitude
-                };
-
-                fetch('/api/asistencia/registro', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (!data.valido) {
-                        statusDiv.innerHTML = '<div class="alert alert-danger text-center small mb-0"><strong>Acceso Denegado:</strong> ' + data.error + '</div>';
-                    } else {
-                        statusDiv.innerHTML = '<div class="alert alert-success text-center small mb-0"><strong>Validación Exitosa:</strong> ' + data.mensaje + '</div>';
-                        document.getElementById('matricula').value = '';
-                    }
-                    setTimeout(() => { qrProcesado = false; }, 4000);
-                })
-                .catch(err => {
-                    statusDiv.innerHTML = '<div class="alert alert-danger text-center small">Error de comunicación con el servidor.</div>';
-                    setTimeout(() => { qrProcesado = false; }, 4000);
-                });
-            }, function(error) {
-                statusDiv.innerHTML = '<div class="alert alert-warning text-center small">Acceso GPS denegado o no disponible. Debe permitir la ubicación para validar su presencia en el Ejido.</div>';
-                setTimeout(() => { qrProcesado = false; }, 4000);
-            }, { enableHighAccuracy: true });
-        }
-
-        function onScanSuccess(decodedText) {
-            if (qrProcesado) return;
-            qrProcesado = true;
-            document.getElementById('matricula').value = decodedText;
-            ejecutarValidacionGeografica(decodedText);
-        }
-
-        const html5QrCode = new Html5Qrcode("reader");
-        html5QrCode.start(
-            { facingMode: "environment" },
-            { fps: 10, qrbox: { width: 240, height: 240 } },
-            onScanSuccess
-        ).catch(err => {
-            console.log("Error al activar cámara:", err);
-        });
-
-        document.getElementById('formAsistencia').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const mat = document.getElementById('matricula').value;
-            if (!mat) {
-                document.getElementById('mensajeStatus').innerHTML = '<div class="alert alert-warning text-center small">Escanee primero un código QR para obtener la matrícula.</div>';
-                return;
-            }
-            ejecutarValidacionGeografica(mat);
-        });
-    </script>
+    <script src="/js/escaner.js"></script>
 </body>
 </html>
