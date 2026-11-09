@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", function() {
         { fps: 10, qrbox: { width: 240, height: 240 } },
         onScanSuccess
     ).catch(err => {
-        console.log("Notificación al cargar cámara:", err);
+        console.log("Cámara lista o esperando interacción:", err);
     });
 
     document.getElementById('formAsistencia').addEventListener('submit', function(e) {
