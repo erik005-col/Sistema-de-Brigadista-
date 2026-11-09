@@ -1,14 +1,25 @@
 {
-  "name": "sigeb-sistema-brigadistas",
+  "name": "sigeb-asistencia-brigadistas",
   "version": "1.0.0",
-  "description": "Sistema Integral de Brigadistas - Ejido Ricardo Flores Magón",
+  "description": "Sistema Integral de Brigadistas (SIGEB) - Servicio Social Ejido Ricardo Flores Magón",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "nodemon server.js"
   },
+  "keywords": [
+    "sigeb",
+    "brigadistas",
+    "qr",
+    "geolocalizacion",
+    "express",
+    "mongodb"
+  ],
+  "author": "Erik",
+  "license": "ISC",
   "dependencies": {
-    "express": "^4.18.2"
-  },
-  "author": "Erik Ortiz Leal",
-  "license": "ISC"
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "mongoose": "^8.0.0"
+  }
 }

@@ -1,0 +1,43 @@
+/* Estilos Generales - SIGEB Ejido Ricardo Flores Magón */
+:root {
+    --primary-color: #0d6efd;
+    --success-color: #198754;
+    --dark-color: #212529;
+    --bg-color: #f4f6f9;
+}
+
+body {
+    background-color: var(--bg-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.card-custom {
+    border-radius: 14px;
+    border: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.qr-frame {
+    background: #ffffff;
+    padding: 15px;
+    border-radius: 12px;
+    border: 2px dashed #0d6efd;
+    display: inline-block;
+}
+
+.status-badge {
+    font-size: 0.9rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+.footer {
+    font-size: 0.85rem;
+    color: #6c757d;
+}

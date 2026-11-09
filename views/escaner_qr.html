@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGEB - Módulo 3.2 Registro Entrada/Salida</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="bg-light">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">SIGEB</a>
+            <span class="navbar-text text-white">Ejido Ricardo Flores Magón</span>
+        </div>
+    </nav>
+
+    <!-- Formulario de Registro -->
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5 bg-white p-4 rounded card-custom">
+                <h3 class="text-center fw-bold mb-2 text-dark">Registro de Asistencia</h3>
+                <p class="text-center text-muted small mb-3">Módulo 3.2: Entrada y Salida con Geolocalización</p>
+                <hr>
+
+                <form id="asistenciaForm">
+                    <div class="mb-3">
+                        <label for="brigadistaId" class="form-label fw-bold">Matrícula o ID del Brigadista:</label>
+                        <input type="text" class="form-control form-control-lg" id="brigadistaId" placeholder="Ej. 20261234" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tipoRegistro" class="form-label fw-bold">Tipo de Marcaje:</label>
+                        <select class="form-select form-select-lg" id="tipoRegistro">
+                            <option value="Entrada">🟢 Marcaje de ENTRADA</option>
+                            <option value="Salida">🔴 Marcaje de SALIDA</option>
+                        </select>
+                    </div>
+
+                    <button type="button" onclick="marcarAsistencia()" class="btn btn-success w-100 py-3 fw-bold fs-5 shadow-sm">
+                        📍 Registrar Asistencia con GPS
+                    </button>
+                </form>
+
+                <div id="statusContainer" class="mt-4 text-center"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de Integración con Navegador y Backend -->
+    <script>
+        function marcarAsistencia() {
+            const brigadistaId = document.getElementById('brigadistaId').value.trim();
+            const tipoRegistro = document.getElementById('tipoRegistro').value;
+            const statusContainer = document.getElementById('statusContainer');
+
+            if (!brigadistaId) {
+                statusContainer.innerHTML = '<div class="alert alert-warning">Por favor ingresa tu matrícula de brigadista.</div>';
+                return;
+            }
+
+            // Meta 3.3: Obtener geolocalización desde el navegador
+            if ("geolocation" in navigator) {
+                statusContainer.innerHTML = '<div class="alert alert-info">📡 Obteniendo coordenadas GPS de tu dispositivo...</div>';
+                
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const latitude = position.coords.latitude;
+                        const longitude = position.coords.longitude;
+                        
+                        // Enviar coordenadas y datos al controlador backend (Meta 3.4)
+                        enviarAlBackend(brigadistaId, tipoRegistro, latitude, longitude);
+                    },
+                    (error) => {
+                        let mensajeError = "No se pudo obtener la ubicación.";
+                        if (error.code === error.PERMISSION_DENIED) {
+                            mensajeError = "Debes permitir el acceso a tu ubicación GPS en el navegador para marcar asistencia.";
+                        }
+                        statusContainer.innerHTML = `<div class="alert alert-danger">❌ ${mensajeError}</div>`;
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            } else {
+                statusContainer.innerHTML = '<div class="alert alert-danger">Tu dispositivo o navegador no soporta geolocalización.</div>';
+            }
+        }
+
+        async function enviarAlBackend(id, tipo, lat, lon) {
+            const statusContainer = document.getElementById('statusContainer');
+            try {
+                const response = await fetch('/api/asistencia/registrar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ brigadistaId: id, tipoRegistro: tipo, latitude: lat, longitude: lon })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.exito) {
+                    statusContainer.innerHTML = `
+                        <div class="alert alert-success">
+                            <h5 class="fw-bold mb-1">¡Registro Exitoso!</h5>
+                            <p class="mb-0">${data.mensaje}</p>
+                            <small class="d-block mt-2 text-muted">Distancia al punto: ${data.distanciaMetros} metros</small>
+                        </div>
+                    `;
+                    document.getElementById('brigadistaId').value = '';
+                } else {
+                    // Meta 3.5: Notificación de fuera de área o discrepancia
+                    statusContainer.innerHTML = `
+                        <div class="alert alert-danger">
+                            <h5 class="fw-bold mb-1">Registro Denegado</h5>
+                            <p class="mb-0">${data.mensaje}</p>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                statusContainer.innerHTML = '<div class="alert alert-danger">Error de comunicación con el servidor. Intenta de nuevo.</div>';
+            }
+        }
+    </script>
+</body>
+</html>
