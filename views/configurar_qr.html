@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGEB - Estación de Control de Asistencia</title>
+    <title>SIGEB - Cartel y Punto de Control Oficial QR</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="/css/global.css" rel="stylesheet">
     <link href="/css/configurar_qr.css" rel="stylesheet">
@@ -11,110 +11,165 @@
 </head>
 <body>
 
-    <!-- Navegación Institucional -->
-    <nav class="navbar navbar-expand-lg navbar-institucional px-3 no-imprimir">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="/asistencia">SIGEB | Control de Brigadistas</a>
-            <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="menuPrincipal">
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/asistencia">Registro de Asistencia</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="/configuracion-qr">Estación de Marcaje (QR)</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/historial">Historial y Auditoría</a>
-                    </li>
-                </ul>
+    <div class="app-layout">
+
+        <!-- Barra Lateral Institucional (Sidebar) -->
+        <aside class="sidebar no-imprimir" id="sidebarMenu">
+            <div class="sidebar-brand">
+                <div class="brand-badge">S</div>
+                <div class="brand-text">
+                    <h1>SIGEB</h1>
+                    <span>Servicio Social UAS</span>
+                </div>
             </div>
-        </div>
-    </nav>
 
-    <!-- Contenido Principal -->
-    <main class="container py-4">
-        <div class="row justify-content-center">
-            <div class="col-12 col-md-8 text-center">
+            <ul class="sidebar-nav">
+                <li class="nav-section-title">Módulos de Gestión</li>
+                <li>
+                    <a href="/asistencia" class="sidebar-nav-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                        <span>Asistencia y Marcaje</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/configuracion-qr" class="sidebar-nav-link active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        <span>Punto de Control (QR)</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/historial" class="sidebar-nav-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Auditoría de Registros</span>
+                    </a>
+                </li>
+            </ul>
 
-                <!-- Panel de Administración (No imprimible) -->
-                <div class="tarjeta-institucional text-start mb-4 no-imprimir">
-                    <h5 class="fw-bold text-dark mb-1">Punto de Control Oficial de Asistencia</h5>
-                    <p class="text-secondary small mb-3">
-                        Este código QR identifica la estación física autorizada para que los brigadistas registren su entrada y salida mediante validación geográfica GPS en el Ejido Ricardo Flores Magón.
-                    </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" id="btnRenovarQR" class="btn btn-sm btn-secundario-institucional">
-                            Renovar Código de Estación
-                        </button>
+            <div class="sidebar-user">
+                <div class="user-avatar-initials">EO</div>
+                <div class="user-info-text">
+                    <p class="user-name">Erik Ortiz Leal</p>
+                    <p class="user-role">Brigadista Activo</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Contenedor Principal -->
+        <div class="main-wrapper">
+
+            <!-- Barra Superior (Topbar) -->
+            <header class="topbar no-imprimir">
+                <div class="topbar-left">
+                    <button type="button" class="btn-sidebar-toggle" id="btnToggleSidebar" aria-label="Abrir menú">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div>
+                        <h2 class="topbar-title">Estación Oficial de Marcaje</h2>
+                        <span class="topbar-subtitle">Punto Físico de Asistencia · Ejido Ricardo Flores Magón</span>
                     </div>
                 </div>
 
-                <!-- Cartel Institucional Imprimible -->
-                <div id="zonaImpresion" class="cartel-estacion-oficial text-center">
-                    <div class="cartel-encabezado">
-                        <div class="cartel-subtitulo">Sistema Integral de Brigadistas (SIGEB)</div>
-                        <h2 class="cartel-titulo" id="lblNombreEstacion">Ejido Ricardo Flores Magón</h2>
-                        <div class="cartel-distintivo">PUNTO OFICIAL DE CONTROL DE ASISTENCIA</div>
-                    </div>
+                <div class="topbar-right">
+                    <a href="/asistencia" class="btn btn-sm btn-sigeb-primario">
+                        Ir al Escáner de Asistencia
+                    </a>
+                </div>
+            </header>
 
-                    <p class="small text-secondary mb-3 px-3">
-                        Escanee este código QR con la plataforma oficial SIGEB desde su navegador móvil para registrar su marcaje de entrada y salida verificado por geolocalización.
-                    </p>
+            <!-- Contenido del Módulo -->
+            <main class="container py-4">
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-8 text-center">
 
-                    <div class="contenedor-qr-cartel">
-                        <div id="contenedorQrVisual"></div>
-                    </div>
-
-                    <div class="mt-2">
-                        <span class="text-uppercase small fw-bold text-secondary">Identificador Oficial de Estación:</span>
-                        <div id="lblCodigoEstacion" class="identificador-codigo">Cargando identificador...</div>
-                    </div>
-
-                    <div class="pie-cartel mt-4">
-                        <div class="row text-center">
-                            <div class="col-6">
-                                <span class="fw-bold d-block">Geocerca Autorizada</span>
-                                <span id="lblRadioPermitido">300 Metros</span>
+                        <!-- Panel de Control Administrativo (No imprimible) -->
+                        <div class="tarjeta-sigeb text-start mb-4 no-imprimir">
+                            <div class="tarjeta-header-sigeb">
+                                <h3>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    Gestión de Estación Oficial
+                                </h3>
+                                <button type="button" id="btnRenovarQR" class="btn btn-sm btn-sigeb-secundario">
+                                    Renovar Identificador
+                                </button>
                             </div>
-                            <div class="col-6">
-                                <span class="fw-bold d-block">Servicio Social</span>
-                                <span>Ciclo 2026-2027</span>
+                            <p class="small text-muted mb-0">
+                                Este código QR identifica físicamente la sede autorizada del Ejido Ricardo Flores Magón. Los brigadistas deben enfocar este cartel para que el sistema valide tanto la autenticidad del punto como el radio de 300 metros por satélite GPS.
+                            </p>
+                        </div>
+
+                        <!-- Cartel Oficial Imprimible -->
+                        <div id="zonaImpresion" class="cartel-estacion-oficial text-center">
+                            <div class="cartel-encabezado">
+                                <div class="cartel-subtitulo">Sistema Integral de Brigadistas (SIGEB)</div>
+                                <h2 class="cartel-titulo" id="lblNombreEstacion">Ejido Ricardo Flores Magón</h2>
+                                <div class="cartel-distintivo">PUNTO OFICIAL DE CONTROL DE ASISTENCIA</div>
+                            </div>
+
+                            <p class="small text-secondary mb-3 px-3">
+                                Escanee este código QR con la plataforma web oficial SIGEB desde su navegador móvil para registrar su entrada y salida validada por geolocalización.
+                            </p>
+
+                            <div class="contenedor-qr-cartel">
+                                <div id="contenedorQrVisual"></div>
+                            </div>
+
+                            <div class="mt-2">
+                                <span class="text-uppercase small fw-bold text-secondary">Identificador Oficial Registrado:</span>
+                                <div id="lblCodigoEstacion" class="identificador-codigo">Cargando identificador...</div>
+                            </div>
+
+                            <div class="pie-cartel mt-4">
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <span class="fw-bold d-block">Geocerca Autorizada</span>
+                                        <span id="lblRadioPermitido">300 Metros</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="fw-bold d-block">Servicio Social</span>
+                                        <span>Ciclo 2026-2027</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+
+                        <!-- Botones de Acción Profesional (No imprimibles) -->
+                        <div class="d-flex justify-content-center gap-3 mt-4 no-imprimir">
+                            <button type="button" id="btnImprimir" class="btn btn-sigeb-primario px-4">
+                                Imprimir Cartel de Estación
+                            </button>
+                            <button type="button" id="btnDescargar" class="btn btn-sigeb-secundario px-4">
+                                Descargar Imagen (PNG)
+                            </button>
+                        </div>
+
                     </div>
                 </div>
+            </main>
 
-                <!-- Acciones Principales (No imprimibles) -->
-                <div class="d-flex justify-content-center gap-3 mt-4 no-imprimir">
-                    <button type="button" id="btnImprimir" class="btn btn-institucional px-4">
-                        Imprimir Cartel Oficial
-                    </button>
-                    <button type="button" id="btnDescargar" class="btn btn-secundario-institucional px-4">
-                        Descargar Imagen QR (PNG)
-                    </button>
+            <!-- Pie de Página Institucional -->
+            <footer class="footer-sistema no-imprimir">
+                <div>
+                    <strong>SIGEB</strong> · Plataforma Oficial de Seguimiento del Servicio Social Universitario
                 </div>
-
-                <div class="mt-4 pt-3 border-top no-imprimir">
-                    <a href="/asistencia" class="text-decoration-none small text-secondary me-3">Volver al Registro de Asistencia</a>
-                    <a href="/historial" class="text-decoration-none small text-secondary">Consultar Historial de Auditoría</a>
+                <div>
+                    Facultad de Ingeniería Mochis (UAS)
                 </div>
+            </footer>
 
-            </div>
         </div>
-    </main>
 
-    <!-- Pie de página institucional -->
-    <footer class="footer-institucional text-center mt-auto no-imprimir">
-        <div class="container">
-            <p class="mb-0 text-muted small">SIGEB - Plataforma de Gestión del Servicio Social Universitario</p>
-        </div>
-    </footer>
+    </div>
 
     <!-- Scripts Modulares -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/configurar_qr.js"></script>
+    <script>
+        // Toggle menú móvil en esta vista
+        const btnToggle = document.getElementById('btnToggleSidebar');
+        const sidebar = document.getElementById('sidebarMenu');
+        if (btnToggle && sidebar) {
+            btnToggle.addEventListener('click', () => sidebar.classList.toggle('abierta'));
+        }
+    </script>
 </body>
 </html>

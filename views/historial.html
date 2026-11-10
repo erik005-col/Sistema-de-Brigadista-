@@ -3,90 +3,143 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGEB - Historial y Auditoría de Asistencias</title>
+    <title>SIGEB - Auditoría y Registro de Asistencias</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="/css/global.css" rel="stylesheet">
     <link href="/css/historial.css" rel="stylesheet">
 </head>
 <body>
 
-    <!-- Navegación Institucional -->
-    <nav class="navbar navbar-expand-lg navbar-institucional px-3">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="/asistencia">SIGEB | Control de Brigadistas</a>
-            <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="menuPrincipal">
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/asistencia">Registro de Asistencia</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/configuracion-qr">Estación de Marcaje (QR)</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="/historial">Historial y Auditoría</a>
-                    </li>
-                </ul>
+    <div class="app-layout">
+
+        <!-- Barra Lateral Institucional (Sidebar) -->
+        <aside class="sidebar" id="sidebarMenu">
+            <div class="sidebar-brand">
+                <div class="brand-badge">S</div>
+                <div class="brand-text">
+                    <h1>SIGEB</h1>
+                    <span>Servicio Social UAS</span>
+                </div>
             </div>
-        </div>
-    </nav>
 
-    <!-- Contenido Principal -->
-    <main class="container py-4">
-        
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
-            <div>
-                <h4 class="fw-bold text-dark mb-1">Auditoría y Registro de Asistencias</h4>
-                <p class="text-secondary small mb-0">Control de entradas, salidas y horas validadas en el Ejido Ricardo Flores Magón</p>
+            <ul class="sidebar-nav">
+                <li class="nav-section-title">Módulos de Gestión</li>
+                <li>
+                    <a href="/asistencia" class="sidebar-nav-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                        <span>Asistencia y Marcaje</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/configuracion-qr" class="sidebar-nav-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        <span>Punto de Control (QR)</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/historial" class="sidebar-nav-link active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Auditoría de Registros</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-user">
+                <div class="user-avatar-initials">EO</div>
+                <div class="user-info-text">
+                    <p class="user-name">Erik Ortiz Leal</p>
+                    <p class="user-role">Brigadista Activo</p>
+                </div>
             </div>
-            <div class="mt-3 mt-md-0 d-flex gap-2">
-                <input type="text" id="inputFiltro" class="form-control form-control-sm" placeholder="Buscar por matrícula o nombre..." style="max-width: 250px;">
-                <button type="button" id="btnRefrescarHistorial" class="btn btn-sm btn-institucional">
-                    Actualizar
-                </button>
-            </div>
+        </aside>
+
+        <!-- Contenedor Principal -->
+        <div class="main-wrapper">
+
+            <!-- Barra Superior (Topbar) -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="btn-sidebar-toggle" id="btnToggleSidebar" aria-label="Abrir menú">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div>
+                        <h2 class="topbar-title">Auditoría de Asistencias</h2>
+                        <span class="topbar-subtitle">Historial de marcajes validados por geolocalización GPS</span>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <a href="/asistencia" class="btn btn-sm btn-sigeb-primario">
+                        Ir al Escáner de Asistencia
+                    </a>
+                </div>
+            </header>
+
+            <!-- Contenido de la Tabla -->
+            <main class="container-fluid px-3 px-md-4 py-4">
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+                    <div>
+                        <h3 class="fw-bold text-dark mb-0 fs-5">Libro Diario de Jornadas</h3>
+                        <p class="text-muted small mb-0">Registros de entrada, salida y cálculo automático de horas de servicio</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <input type="text" id="inputFiltro" class="form-control form-control-sm" placeholder="Buscar por matrícula o nombre..." style="max-width: 250px;">
+                        <button type="button" id="btnRefrescarHistorial" class="btn btn-sm btn-sigeb-secundario">
+                            Actualizar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tarjeta-sigeb p-0 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover tabla-auditoria mb-0 align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Matrícula</th>
+                                    <th>Brigadista</th>
+                                    <th>Fecha</th>
+                                    <th>Hora Entrada</th>
+                                    <th>Hora Salida</th>
+                                    <th>Jornada</th>
+                                    <th>Estado y Distancia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cuerpoTablaHistorial">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">Cargando registros institucionales...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- Pie de Página Institucional -->
+            <footer class="footer-sistema">
+                <div>
+                    <strong>SIGEB</strong> · Plataforma Oficial de Seguimiento del Servicio Social Universitario
+                </div>
+                <div>
+                    Facultad de Ingeniería Mochis (UAS)
+                </div>
+            </footer>
+
         </div>
 
-        <div class="tarjeta-institucional p-0 overflow-hidden">
-            <div class="table-responsive">
-                <table class="table table-hover tabla-auditoria mb-0 align-middle">
-                    <thead>
-                        <tr>
-                            <th>Matrícula</th>
-                            <th>Brigadista</th>
-                            <th>Fecha</th>
-                            <th>Hora Entrada</th>
-                            <th>Hora Salida</th>
-                            <th>Jornada</th>
-                            <th>Estado y Distancia</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cuerpoTablaHistorial">
-                        <tr>
-                            <td colspan="7" class="text-center text-muted py-4">Cargando registros...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="mt-3 text-end">
-            <a href="/asistencia" class="text-decoration-none small text-secondary">Ir al Registro de Asistencia</a>
-        </div>
-
-    </main>
-
-    <!-- Pie de página institucional -->
-    <footer class="footer-institucional text-center mt-auto">
-        <div class="container">
-            <p class="mb-0 text-muted small">SIGEB - Plataforma de Gestión del Servicio Social Universitario</p>
-        </div>
-    </footer>
+    </div>
 
     <!-- Scripts Modulares -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/historial.js"></script>
+    <script>
+        // Toggle menú móvil en esta vista
+        const btnToggle = document.getElementById('btnToggleSidebar');
+        const sidebar = document.getElementById('sidebarMenu');
+        if (btnToggle && sidebar) {
+            btnToggle.addEventListener('click', () => sidebar.classList.toggle('abierta'));
+        }
+    </script>
 </body>
 </html>

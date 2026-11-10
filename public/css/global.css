@@ -1,114 +1,407 @@
-/* SIGEB - Estilos Globales Institucionales */
+/* ==========================================================================
+   SIGEB - Sistema Integral de Brigadistas
+   Hojas de Estilo Globales e Institucionales
+   Universidad Autónoma de Sinaloa · Ejido Ricardo Flores Magón
+   ========================================================================== */
+
 :root {
-    --color-primario: #0f2a4a;
-    --color-secundario: #1a4373;
-    --color-enfasis: #2563eb;
-    --color-exito: #059669;
-    --color-alerta: #d97706;
-    --color-peligro: #dc2626;
-    --color-fondo: #f1f5f9;
-    --color-superficie: #ffffff;
-    --color-borde: #cbd5e1;
-    --color-texto-principal: #0f172a;
-    --color-texto-secundario: #475569;
-    --color-texto-claro: #94a3b8;
-    --radio-borde: 8px;
-    --sombra-tarjeta: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    --sigeb-primary: #0f233a;
+    --sigeb-primary-light: #183658;
+    --sigeb-primary-dark: #0a1726;
+    --sigeb-accent: #1d4ed8;
+    --sigeb-accent-light: #3b82f6;
+    --sigeb-success: #059669;
+    --sigeb-success-bg: #ecfdf5;
+    --sigeb-success-border: #a7f3d0;
+    --sigeb-warning: #d97706;
+    --sigeb-warning-bg: #fffbeb;
+    --sigeb-danger: #dc2626;
+    --sigeb-danger-bg: #fef2f2;
+    --sigeb-surface: #ffffff;
+    --sigeb-background: #f1f5f9;
+    --sigeb-card-border: #e2e8f0;
+    --sigeb-text-main: #0f172a;
+    --sigeb-text-muted: #64748b;
+    --sigeb-text-subtle: #94a3b8;
+    --sigeb-sidebar-width: 250px;
+    --sigeb-header-height: 64px;
+    --sigeb-radius: 10px;
+    --sigeb-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
+    --sigeb-shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+}
+
+* {
+    box-sizing: border-box;
 }
 
 body {
-    background-color: var(--color-fondo);
-    color: var(--color-texto-principal);
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-    line-height: 1.5;
     margin: 0;
     padding: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background-color: var(--sigeb-background);
+    color: var(--sigeb-text-main);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Barra de Navegación Institucional */
-.navbar-institucional {
-    background-color: var(--color-primario);
-    border-bottom: 2px solid var(--color-secundario);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+/* Layout Estructurado con Barra Lateral */
+.app-layout {
+    display: flex;
+    min-height: 100vh;
 }
 
-.navbar-institucional .navbar-brand {
+/* Barra Lateral (Sidebar) */
+.sidebar {
+    width: var(--sigeb-sidebar-width);
+    background-color: var(--sigeb-primary);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    transition: transform 0.25s ease-in-out;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-brand {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--sigeb-primary-dark);
+}
+
+.brand-badge {
+    width: 36px;
+    height: 36px;
+    background-color: var(--sigeb-accent);
+    color: #ffffff;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+}
+
+.brand-text h1 {
+    font-size: 1.05rem;
     font-weight: 700;
-    font-size: 1.15rem;
+    margin: 0;
     color: #ffffff;
     letter-spacing: 0.5px;
 }
 
-.navbar-institucional .nav-link {
-    color: #cbd5e1;
-    font-weight: 500;
-    font-size: 0.9rem;
-    padding: 0.5rem 0.85rem;
-    transition: color 0.2s ease-in-out;
-}
-
-.navbar-institucional .nav-link:hover,
-.navbar-institucional .nav-link.active {
-    color: #ffffff;
-}
-
-/* Tarjetas Institucionales */
-.tarjeta-institucional {
-    background-color: var(--color-superficie);
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio-borde);
-    box-shadow: var(--sombra-tarjeta);
-    padding: 1.5rem;
-}
-
-/* Botones */
-.btn-institucional {
-    background-color: var(--color-secundario);
-    border-color: var(--color-secundario);
-    color: #ffffff;
-    font-weight: 600;
-    padding: 0.6rem 1.25rem;
-    border-radius: 6px;
-    transition: all 0.2s ease-in-out;
-}
-
-.btn-institucional:hover {
-    background-color: var(--color-primario);
-    border-color: var(--color-primario);
-    color: #ffffff;
-}
-
-.btn-secundario-institucional {
-    background-color: #f8fafc;
-    border: 1px solid var(--color-borde);
-    color: var(--color-texto-principal);
-    font-weight: 600;
-    padding: 0.6rem 1.25rem;
-    border-radius: 6px;
-    transition: all 0.2s ease-in-out;
-}
-
-.btn-secundario-institucional:hover {
-    background-color: #e2e8f0;
-    color: var(--color-texto-principal);
-}
-
-/* Etiquetas de formulario */
-.etiqueta-formulario {
-    font-size: 0.8rem;
-    font-weight: 700;
+.brand-text span {
+    font-size: 0.7rem;
+    color: var(--sigeb-text-subtle);
+    display: block;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: var(--color-texto-secundario);
-    margin-bottom: 0.35rem;
-    display: block;
 }
 
-/* Pie de página institucional */
-.footer-institucional {
-    border-top: 1px solid var(--color-borde);
-    background-color: #ffffff;
-    padding: 1.25rem 0;
-    color: var(--color-texto-secundario);
+.sidebar-nav {
+    list-style: none;
+    padding: 1rem 0.75rem;
+    margin: 0;
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+.nav-section-title {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--sigeb-text-subtle);
+    padding: 0.5rem 0.75rem;
+    font-weight: 700;
+}
+
+.sidebar-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.85rem;
+    color: #cbd5e1;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.15s ease-in-out;
+    margin-bottom: 0.2rem;
+}
+
+.sidebar-nav-link svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke-width: 2;
+    opacity: 0.85;
+}
+
+.sidebar-nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.sidebar-nav-link.active {
+    background-color: var(--sigeb-accent);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.sidebar-user {
+    padding: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.user-avatar-initials {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #334155;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.user-info-text {
+    line-height: 1.2;
+    overflow: hidden;
+}
+
+.user-name {
     font-size: 0.825rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.user-role {
+    font-size: 0.7rem;
+    color: var(--sigeb-text-subtle);
+    margin: 0;
+}
+
+/* Área Principal de Contenido */
+.main-wrapper {
+    flex-grow: 1;
+    margin-left: var(--sigeb-sidebar-width);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Barra Superior (Topbar) */
+.topbar {
+    height: var(--sigeb-header-height);
+    background-color: var(--sigeb-surface);
+    border-bottom: 1px solid var(--sigeb-card-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.topbar-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--sigeb-primary);
+    margin: 0;
+}
+
+.topbar-subtitle {
+    font-size: 0.75rem;
+    color: var(--sigeb-text-muted);
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.topbar-badge-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.785rem;
+    color: var(--sigeb-text-muted);
+    font-weight: 500;
+    background-color: var(--sigeb-background);
+    padding: 0.35rem 0.75rem;
+    border-radius: 50px;
+    border: 1px solid var(--sigeb-card-border);
+}
+
+.topbar-badge-item svg {
+    width: 14px;
+    height: 14px;
+    color: var(--sigeb-accent);
+}
+
+.btn-sidebar-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--sigeb-text-main);
+    padding: 0.25rem;
+    cursor: pointer;
+}
+
+/* Tarjetas y Componentes Profesionales */
+.tarjeta-sigeb {
+    background-color: var(--sigeb-surface);
+    border: 1px solid var(--sigeb-card-border);
+    border-radius: var(--sigeb-radius);
+    box-shadow: var(--sigeb-shadow);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.tarjeta-header-sigeb {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--sigeb-card-border);
+}
+
+.tarjeta-header-sigeb h2,
+.tarjeta-header-sigeb h3,
+.tarjeta-header-sigeb h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--sigeb-primary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tarjeta-header-sigeb svg {
+    width: 18px;
+    height: 18px;
+    color: var(--sigeb-accent);
+}
+
+/* Botones Institucionales */
+.btn-sigeb-primario {
+    background-color: var(--sigeb-primary);
+    color: #ffffff;
+    border: 1px solid var(--sigeb-primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease-in-out;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-sigeb-primario:hover {
+    background-color: var(--sigeb-primary-light);
+    border-color: var(--sigeb-primary-light);
+    color: #ffffff;
+}
+
+.btn-sigeb-secundario {
+    background-color: #ffffff;
+    color: var(--sigeb-text-main);
+    border: 1px solid var(--sigeb-card-border);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease-in-out;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-sigeb-secundario:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: var(--sigeb-primary);
+}
+
+/* Pie de Página */
+.footer-sistema {
+    margin-top: auto;
+    padding: 1rem 1.75rem;
+    background-color: var(--sigeb-surface);
+    border-top: 1px solid var(--sigeb-card-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.775rem;
+    color: var(--sigeb-text-muted);
+}
+
+/* Adaptabilidad para Dispositivos Móviles */
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.abierta {
+        transform: translateX(0);
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .main-wrapper {
+        margin-left: 0;
+    }
+
+    .btn-sidebar-toggle {
+        display: block;
+    }
+
+    .topbar {
+        padding: 0 1rem;
+    }
+
+    .topbar-subtitle {
+        display: none;
+    }
+
+    .footer-sistema {
+        flex-direction: column;
+        gap: 0.35rem;
+        text-align: center;
+    }
 }

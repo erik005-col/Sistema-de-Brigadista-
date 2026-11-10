@@ -1,115 +1,418 @@
-/* SIGEB - Estilos para el Módulo de Registro de Asistencia */
-.contenedor-camara {
-    background-color: #0f172a;
-    border-radius: 8px;
-    overflow: hidden;
-    position: relative;
-    border: 2px solid var(--color-borde);
-    min-height: 260px;
+/* ==========================================================================
+   SIGEB - Módulo de Registro de Asistencia
+   Diseño de Interfaz Institucional (Boceto Oficial UAS)
+   ========================================================================== */
+
+/* Ficha de Identidad del Brigadista */
+.perfil-brigadista-card {
+    background: linear-gradient(135deg, #0f233a 0%, #1e3a5f 100%);
+    color: #ffffff;
+    border-radius: var(--sigeb-radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--sigeb-shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.brigadista-datos {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.brigadista-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: #2563eb;
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
+    font-weight: 700;
+    font-size: 1.15rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.brigadista-nombre {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.3px;
+}
+
+.brigadista-carrera {
+    font-size: 0.775rem;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.brigadista-matricula-badge {
+    background-color: rgba(255, 255, 255, 0.12);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.775rem;
+    color: #e2e8f0;
+}
+
+.brigadista-acciones {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.selector-brigadista-elegante {
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-size: 0.8rem;
+    border-radius: 6px;
+    padding: 0.4rem 0.75rem;
+    outline: none;
+    cursor: pointer;
+}
+
+.selector-brigadista-elegante option {
+    background-color: #0f233a;
+    color: #ffffff;
+}
+
+/* Visor de Cámara con Retícula de Escaneo */
+.contenedor-visor-camara {
+    position: relative;
+    width: 100%;
+    min-height: 290px;
+    background-color: #090e17;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #cbd5e1;
+}
+
+#lector-camara {
+    width: 100%;
+    height: 100%;
 }
 
 #lector-camara video {
     width: 100% !important;
-    height: auto !important;
-    border-radius: 6px;
-    object-fit: cover;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 8px;
 }
 
-.tarjeta-estado-jornada {
-    border-left: 4px solid var(--color-enfasis);
+/* Guías visuales de encuadre (retícula) */
+.reticula-escaner {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    pointer-events: none;
+    z-index: 10;
+    box-sizing: border-box;
+}
+
+.esquina-guia {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-color: #3b82f6;
+    border-style: solid;
+}
+
+.esquina-tl {
+    top: 0;
+    left: 0;
+    border-width: 3px 0 0 3px;
+    border-top-left-radius: 6px;
+}
+
+.esquina-tr {
+    top: 0;
+    right: 0;
+    border-width: 3px 3px 0 0;
+    border-top-right-radius: 6px;
+}
+
+.esquina-bl {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 3px 3px;
+    border-bottom-left-radius: 6px;
+}
+
+.esquina-br {
+    bottom: 0;
+    right: 0;
+    border-width: 0 3px 3px 0;
+    border-bottom-right-radius: 6px;
+}
+
+/* Línea láser de animación */
+.linea-laser {
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+    box-shadow: 0 0 8px #3b82f6;
+    top: 0;
+    animation: escaner-laser 2.4s infinite ease-in-out;
+}
+
+@keyframes escaner-laser {
+    0% { top: 5%; opacity: 0.3; }
+    50% { top: 92%; opacity: 1; }
+    100% { top: 5%; opacity: 0.3; }
+}
+
+.barra-estado-camara {
     background-color: #f8fafc;
-    padding: 1rem;
+    border: 1px solid var(--sigeb-card-border);
+    padding: 0.6rem 0.85rem;
     border-radius: 6px;
+    font-size: 0.8rem;
+    color: var(--sigeb-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+}
+
+.indicador-camara-activo {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: var(--sigeb-success);
+    border-radius: 50%;
+    margin-right: 0.35rem;
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2);
+}
+
+/* Tarjeta de Ubicación Geográfica */
+.caja-ubicacion-geografica {
+    background-color: #f8fafc;
+    border: 1px solid var(--sigeb-card-border);
+    border-radius: 8px;
+    padding: 1rem;
     margin-bottom: 1.25rem;
 }
 
-.indicador-estado-badge {
-    display: inline-block;
-    padding: 0.35rem 0.75rem;
+.fila-ubicacion {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.icono-pin-ubicacion {
+    width: 32px;
+    height: 32px;
+    background-color: #eff6ff;
+    color: var(--sigeb-accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.icono-pin-ubicacion svg {
+    width: 18px;
+    height: 18px;
+}
+
+.info-ubicacion h4 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--sigeb-primary);
+}
+
+.info-ubicacion p {
+    font-size: 0.75rem;
+    color: var(--sigeb-text-muted);
+    margin: 0.15rem 0 0.5rem 0;
+}
+
+.badge-geocerca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.725rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 50px;
+}
+
+.geocerca-valida {
+    background-color: var(--sigeb-success-bg);
+    color: var(--sigeb-success);
+    border: 1px solid var(--sigeb-success-border);
+}
+
+.geocerca-invalida {
+    background-color: var(--sigeb-danger-bg);
+    color: var(--sigeb-danger);
+    border: 1px solid #fecaca;
+}
+
+/* Tarjeta de Estado de Marcaje y Jornada */
+.caja-estado-jornada {
+    background-color: #ffffff;
+    border: 1px solid var(--sigeb-card-border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.cabecera-estado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.badge-jornada-estado {
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    padding: 0.3rem 0.75rem;
     border-radius: 50px;
+    letter-spacing: 0.3px;
     text-transform: uppercase;
 }
 
-.badge-estado-sin-jornada {
-    background-color: #e2e8f0;
-    color: #334155;
-}
-
-.badge-estado-en-curso {
-    background-color: #dbeafe;
-    color: #1e40af;
-}
-
-.badge-estado-concluida {
-    background-color: #d1fae5;
-    color: #065f46;
-}
-
-.banner-proximo-marcaje {
-    padding: 0.75rem 1rem;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
-    text-align: center;
-}
-
-.banner-proximo-entrada {
-    background-color: #ecfdf5;
-    color: #065f46;
-    border: 1px solid #a7f3d0;
-}
-
-.banner-proximo-salida {
-    background-color: #eff6ff;
-    color: #1e40af;
-    border: 1px solid #bfdbfe;
-}
-
-.banner-proximo-concluida {
-    background-color: #f8fafc;
+.estado-sin-jornada {
+    background-color: #f1f5f9;
     color: #475569;
     border: 1px solid #cbd5e1;
 }
 
-.recuadro-resultado {
-    border-radius: 6px;
-    padding: 1rem;
-    font-size: 0.875rem;
+.estado-en-curso {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
 }
 
-.resultado-exito {
+.estado-concluida {
+    background-color: var(--sigeb-success-bg);
+    color: var(--sigeb-success);
+    border: 1px solid var(--sigeb-success-border);
+}
+
+.banner-accion-actual {
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+    transition: all 0.2s ease;
+}
+
+.banner-entrada-pendiente {
     background-color: #ecfdf5;
-    border: 1px solid #a7f3d0;
+    border: 1.5px solid #a7f3d0;
     color: #065f46;
 }
 
-.resultado-error {
+.banner-salida-pendiente {
+    background-color: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    color: #1e40af;
+}
+
+.banner-jornada-cerrada {
+    background-color: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    color: #334155;
+}
+
+.banner-titulo-accion {
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.2rem;
+}
+
+.banner-instruccion-accion {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+/* Barra de Progreso de Horas (480 hrs requeridas) */
+.caja-progreso-horas {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sigeb-card-border);
+}
+
+.progreso-encabezado {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.barra-progreso-sigeb {
+    height: 10px;
+    background-color: #e2e8f0;
+    border-radius: 50px;
+    overflow: hidden;
+}
+
+.barra-relleno-sigeb {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    border-radius: 50px;
+    transition: width 0.4s ease-in-out;
+}
+
+/* Tarjeta de Recibo / Confirmación Oficial */
+.recibo-marcaje-oficial {
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-top: 1.25rem;
+    border: 1px solid;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.recibo-exitoso {
+    background-color: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+}
+
+.recibo-error {
     background-color: #fef2f2;
-    border: 1px solid #fecaca;
+    border-color: #fecaca;
     color: #991b1b;
 }
 
-.resultado-aviso {
-    background-color: #fffbeb;
-    border: 1px solid #fde68a;
-    color: #92400e;
+.recibo-titulo {
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin-bottom: 0.35rem;
 }
 
-.dato-resumen {
+.recibo-linea {
     display: flex;
     justify-content: space-between;
+    font-size: 0.825rem;
     padding: 0.35rem 0;
-    border-bottom: 1px dashed #e2e8f0;
-    font-size: 0.85rem;
+    border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
 }
 
-.dato-resumen:last-child {
+.recibo-linea:last-child {
     border-bottom: none;
 }
