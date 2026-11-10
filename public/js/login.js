@@ -11,9 +11,18 @@ document.addEventListener('DOMContentLoaded', () => {
         togglePassword.addEventListener('click', () => {
             const mostrar = password.type === 'password';
             password.type = mostrar ? 'text' : 'password';
-            togglePassword.textContent = mostrar ? 'Ocultar' : 'Mostrar';
             togglePassword.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
             togglePassword.setAttribute('aria-pressed', String(mostrar));
+        });
+    }
+
+    const olvide = document.getElementById('lnkOlvidePassword');
+    if (olvide) {
+        olvide.addEventListener('click', (e) => {
+            e.preventDefault();
+            const alerta = document.getElementById('alertaLogin');
+            alerta.className = 'alert alert-info py-2 small text-center mb-3';
+            alerta.textContent = 'Para restablecer tu contraseña, comunícate con la asesora de servicio social.';
         });
     }
 });
@@ -32,7 +41,7 @@ async function procesarLogin(e) {
     }
 
     btnSubmit.disabled = true;
-    btnSubmit.textContent = 'Verificando credenciales...';
+    btnSubmit.textContent = 'Verificando...';
     alerta.className = 'd-none';
 
     try {
@@ -55,12 +64,12 @@ async function procesarLogin(e) {
             alerta.className = 'alert alert-danger py-2 small text-center mb-3';
             alerta.textContent = datos.mensaje || 'Error al iniciar sesión.';
             btnSubmit.disabled = false;
-            btnSubmit.textContent = 'Iniciar Sesión';
+            btnSubmit.textContent = 'Entrar al sistema';
         }
     } catch (err) {
         alerta.className = 'alert alert-danger py-2 small text-center mb-3';
         alerta.textContent = 'Error de conexión con el servidor.';
         btnSubmit.disabled = false;
-        btnSubmit.textContent = 'Iniciar Sesión';
+        btnSubmit.textContent = 'Entrar al sistema';
     }
 }
