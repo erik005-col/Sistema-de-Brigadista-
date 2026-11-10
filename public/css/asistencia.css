@@ -416,3 +416,8 @@
 .recibo-linea:last-child {
     border-bottom: none;
 }
+
+
+/* Estado inicial y tipografía de la barra de avance. */
+.barra-relleno-inicial { width: 0%; }
+.texto-progreso-horas { font-size: 0.725rem; }

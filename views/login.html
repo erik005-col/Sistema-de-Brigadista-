@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#142b4a">
+    <meta name="description" content="Acceso al Sistema Integral de Brigadistas.">
+    <title>SIGEB | Acceso al sistema</title>
+    <link href="/css/global.css" rel="stylesheet">
+    <link href="/css/login.css" rel="stylesheet">
+</head>
+<body class="pantalla-login">
+    <main class="login-shell">
+        <section class="login-panel-institucional" aria-label="Información del sistema">
+            <div class="login-marca">
+                <div class="login-escudo" aria-hidden="true">S</div>
+                <div>
+                    <span class="marca-nombre">SIGEB</span>
+                    <span class="marca-descripcion">Sistema Integral de Brigadistas</span>
+                </div>
+            </div>
+
+            <div class="login-mensaje">
+                <span class="login-etiqueta">PLATAFORMA DE GESTIÓN</span>
+                <h1>Control y seguimiento del servicio social.</h1>
+                <p>Una plataforma para gestionar la asistencia, consultar jornadas y mantener organizada la información de los brigadistas.</p>
+            </div>
+
+            <div class="login-panel-pie">
+                <span class="login-punto-estado" aria-hidden="true"></span>
+                <span>Acceso para personal autorizado</span>
+            </div>
+            <div class="login-decoracion login-decoracion-uno" aria-hidden="true"></div>
+            <div class="login-decoracion login-decoracion-dos" aria-hidden="true"></div>
+        </section>
+
+        <section class="login-form-panel" aria-labelledby="tituloAcceso">
+            <div class="login-form-contenido">
+                <div class="login-form-marca-movil">
+                    <div class="login-escudo" aria-hidden="true">S</div>
+                    <span>SIGEB</span>
+                </div>
+                <span class="login-bienvenida">BIENVENIDO</span>
+                <h2 id="tituloAcceso">Iniciar sesión</h2>
+                <p class="login-instruccion">Ingresa tus datos institucionales para continuar.</p>
+
+                <div id="alertaLogin" class="d-none" role="alert" aria-live="polite"></div>
+
+                <form id="formLogin" class="formulario-login" novalidate>
+                    <div class="grupo-campo">
+                        <label for="inputUsuario" class="etiqueta-login">Usuario o matrícula</label>
+                        <div class="campo-con-icono">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg>
+                            <input type="text" id="inputUsuario" class="input-login" placeholder="Escribe tu usuario o matrícula" required autocomplete="username" autocapitalize="none">
+                        </div>
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="inputPassword" class="etiqueta-login">Contraseña</label>
+                        <div class="campo-con-icono campo-password">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+                            <input type="password" id="inputPassword" class="input-login" placeholder="Ingresa tu contraseña" required autocomplete="current-password">
+                            <button type="button" class="btn-mostrar-password" id="btnMostrarPassword" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnSubmit" class="btn-login-ingresar">
+                        <span>Ingresar al sistema</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                    </button>
+                </form>
+
+                <div class="login-separador"><span>ACCESO SEGURO</span></div>
+                <p class="login-ayuda">Si tienes problemas para acceder, comunícate con la persona responsable del sistema.</p>
+            </div>
+            <footer class="login-footer">
+                <span>Ejido Ricardo Flores Magón · Ahome, Sinaloa</span>
+                <span>SIGEB</span>
+            </footer>
+        </section>
+    </main>
+    <script src="/js/login.js"></script>
+</body>
+</html>

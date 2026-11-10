@@ -2,6 +2,8 @@
 let codigoActual = '';
 
 document.addEventListener('DOMContentLoaded', () => {
+    configurarMenuMovil();
+    cargarPerfilAdministrativo();
     cargarCodigoQrOficial();
     configurarBotones();
 });
@@ -21,6 +23,9 @@ function configurarBotones() {
         });
     }
 
+    const btnDesactivar = document.getElementById('btnDesactivarQR');
+    if (btnDesactivar) btnDesactivar.addEventListener('click', desactivarCodigoQr);
+
     const btnRenovar = document.getElementById('btnRenovarQR');
     if (btnRenovar) {
         btnRenovar.addEventListener('click', () => {
@@ -32,17 +37,49 @@ function configurarBotones() {
 async function cargarCodigoQrOficial() {
     try {
         const respuesta = await fetch('/api/qr/oficial');
-        if (!respuesta.ok) throw new Error('Error al obtener código oficial.');
+        if (!respuesta.ok) throw new Error(respuesta.status === 404 ? '404: No existe QR activo.' : 'Error al obtener código oficial.');
         const json = await respuesta.json();
         
         if (json.exito && json.datos) {
             codigoActual = json.datos.codigo;
             actualizarVistaCartel(json.datos);
             renderizarQr(json.datos.codigo);
+        } else {
+            mostrarQrDesactivado();
         }
     } catch (err) {
-        console.error('Error cargando QR oficial:', err);
+        if (err.message.includes('404')) mostrarQrDesactivado();
+        else console.error('Error cargando QR oficial:', err);
     }
+}
+
+async function cargarPerfilAdministrativo() {
+    try {
+        const respuesta = await fetch('/api/auth/perfil');
+        if (!respuesta.ok) { window.location.href = '/login'; return; }
+        const { usuario } = await respuesta.json();
+        if (usuario.rol !== 'ASESORA') { window.location.href = '/asistencia'; return; }
+        const nombre = document.getElementById('nombreUsuario');
+        const rol = document.getElementById('rolUsuario');
+        const avatar = document.getElementById('avatarUsuario');
+        if (nombre) nombre.textContent = usuario.nombreCompleto;
+        if (rol) rol.textContent = usuario.cargo || 'Asesora';
+        if (avatar) avatar.textContent = usuario.nombreCompleto.split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+    } catch { window.location.href = '/login'; }
+}
+
+function configurarMenuMovil() {
+    const boton = document.getElementById('btnToggleSidebar');
+    const sidebar = document.getElementById('sidebarMenu');
+    if (boton && sidebar) boton.addEventListener('click', () => sidebar.classList.toggle('abierta'));
+}
+
+function mostrarQrDesactivado() {
+    codigoActual = '';
+    const contenedor = document.getElementById('contenedorQrVisual');
+    if (contenedor) contenedor.textContent = 'No hay un código QR activo.';
+    const codigo = document.getElementById('lblCodigoEstacion');
+    if (codigo) codigo.textContent = 'Sin código activo';
 }
 
 function actualizarVistaCartel(datos) {
@@ -110,5 +147,19 @@ async function solicitarRenovacionQr() {
         }
     } catch (e) {
         alert('Error de conexión al renovar código QR.');
+    }
+}
+
+async function desactivarCodigoQr() {
+    const confirmar = confirm('¿Desea desactivar el código QR actual? Después de esta acción ningún brigadista podrá registrar asistencia hasta generar uno nuevo.');
+    if (!confirmar) return;
+    try {
+        const respuesta = await fetch('/api/qr/desactivar', { method: 'POST' });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok || !resultado.exito) throw new Error(resultado.mensaje || 'No fue posible desactivar el QR.');
+        mostrarQrDesactivado();
+        alert('El código QR fue desactivado. Genere uno nuevo cuando esté listo para habilitar los registros.');
+    } catch (error) {
+        alert(error.message || 'Error de conexión al desactivar el código QR.');
     }
 }

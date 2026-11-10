@@ -3,30 +3,31 @@ const { BrigadistaRepo } = require('../models/dataStore');
 
 exports.registrarAsistencia = async (req, res) => {
     try {
-        const { matricula, codigoQr, latitud, longitud } = req.body;
-
-        if (!matricula || !codigoQr || latitud === undefined || longitud === undefined) {
-            return res.status(400).json({
-                valido: false,
-                error: 'Información incompleta. Se requiere matrícula, código QR y señal de ubicación GPS.'
-            });
+        const { codigoQr, latitud, longitud } = req.body;
+        if (typeof codigoQr !== 'string' || !codigoQr.trim() || latitud === undefined || longitud === undefined) {
+            return res.status(400).json({ valido: false, error: 'Se requiere un código QR y la ubicación del dispositivo.' });
         }
 
         const resultado = await asistenciaService.procesarRegistroAsistencia({
-            matricula,
+            matricula: req.usuario.matricula,
             codigoQr,
             latitud,
             longitud
         });
 
         if (!resultado.exito) {
-            let status = 400;
-            if (resultado.codigoError === 'UBICACION_FUERA_DE_RANGO' || resultado.codigoError === 'BRIGADISTA_INACTIVO') {
-                status = 403;
-            } else if (resultado.codigoError === 'BRIGADISTA_NO_ENCONTRADO') {
-                status = 404;
-            }
-            return res.status(status).json({
+            const statusPorError = {
+                BRIGADISTA_NO_ENCONTRADO: 404,
+                BRIGADISTA_INACTIVO: 403,
+                UBICACION_FUERA_DE_RANGO: 403,
+                SOLICITUD_DUPLICADA: 409,
+                JORNADA_YA_COMPLETADA: 409,
+                SALIDA_DEMASIADO_PRONTO: 409,
+                QR_INVALIDO: 400,
+                UBICACION_INVALIDA: 400,
+                DATOS_INCOMPLETOS: 400
+            };
+            return res.status(statusPorError[resultado.codigoError] || 400).json({
                 valido: false,
                 error: resultado.mensaje,
                 codigoError: resultado.codigoError,
@@ -35,44 +36,42 @@ exports.registrarAsistencia = async (req, res) => {
             });
         }
 
-        return res.status(200).json({
-            valido: true,
-            mensaje: resultado.mensaje,
-            tipo: resultado.tipoRegistro,
-            registro: resultado.detalle
-        });
+        return res.status(200).json({ valido: true, mensaje: resultado.mensaje, tipo: resultado.tipoRegistro, registro: resultado.detalle });
     } catch (error) {
-        return res.status(500).json({
-            valido: false,
-            error: 'Ocurrió un error interno en el servidor al procesar el registro de asistencia.',
-            detalle: error.message
-        });
+        console.error('Error al registrar asistencia:', error.message);
+        return res.status(500).json({ valido: false, error: 'Ocurrió un error interno al procesar la asistencia.' });
     }
 };
 
 exports.obtenerEstadoBrigadista = async (req, res) => {
     try {
-        const { matricula } = req.params;
-        const estado = await asistenciaService.obtenerEstadoActual(matricula);
+        const estado = await asistenciaService.obtenerEstadoActual(req.usuario.matricula);
         return res.status(estado.encontrado ? 200 : 404).json(estado);
     } catch (error) {
-        return res.status(500).json({
-            error: 'Error al consultar el estado de la jornada del brigadista.',
-            detalle: error.message
-        });
+        console.error('Error al consultar el estado de asistencia:', error.message);
+        return res.status(500).json({ error: 'No fue posible consultar el estado de la jornada.' });
     }
 };
 
 exports.obtenerHistorial = async (req, res) => {
     try {
-        const limite = parseInt(req.query.limite, 10) || 50;
+        const limiteSolicitado = Number.parseInt(req.query.limite, 10);
+        const limite = Number.isInteger(limiteSolicitado) ? Math.min(Math.max(limiteSolicitado, 1), 200) : 50;
         const registros = await asistenciaService.obtenerHistorialRegistros(limite);
         return res.status(200).json(registros);
     } catch (error) {
-        return res.status(500).json({
-            error: 'Error al obtener el historial de asistencias.',
-            detalle: error.message
-        });
+        console.error('Error al obtener historial:', error.message);
+        return res.status(500).json({ error: 'No fue posible obtener el historial de asistencias.' });
+    }
+};
+
+exports.obtenerHistorialPropio = async (req, res) => {
+    try {
+        const registros = await asistenciaService.obtenerHistorialPorMatricula(req.usuario.matricula, 100);
+        return res.status(200).json(registros);
+    } catch (error) {
+        console.error('Error al consultar el historial personal:', error.message);
+        return res.status(500).json({ error: 'No fue posible consultar su historial de asistencia.' });
     }
 };
 
@@ -81,9 +80,7 @@ exports.listarBrigadistas = async (req, res) => {
         const brigadistas = await BrigadistaRepo.obtenerTodos();
         return res.status(200).json(brigadistas);
     } catch (error) {
-        return res.status(500).json({
-            error: 'Error al listar brigadistas.',
-            detalle: error.message
-        });
+        console.error('Error al listar brigadistas:', error.message);
+        return res.status(500).json({ error: 'No fue posible consultar el padrón de brigadistas.' });
     }
 };

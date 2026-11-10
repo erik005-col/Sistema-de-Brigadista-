@@ -1,0 +1,20 @@
+node_modules/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+.DS_Store
+coverage/
+
+# Configuración privada de cuentas; no publicar hashes ni identificadores.
+data/usuarios.json
+
+# Datos privados y operativos de SIGEB
+data/usuarios.json
+data/codigos_qr.json
+data/asistencias.json
+
+# Dependencias
+node_modules/
+
+data/*.json

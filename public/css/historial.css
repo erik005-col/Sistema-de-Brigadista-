@@ -56,3 +56,8 @@
     border-radius: 4px;
     font-size: 0.725rem;
 }
+
+
+.filtro-historial { max-width: 250px; }
+
+.fila-oculta { display: none; }

@@ -1,24 +1,27 @@
 // ==========================================================================
-// SIGEB - Módulo de Registro de Asistencia y Geolocalización
-// Lógica de Interfaz y Control de Marcaje Institucional
+// SIGEB - Módulo de Asistencia del Brigadista
 // ==========================================================================
 
 let html5QrScanner = null;
 let escaneoBloqueado = false;
 let matriculaActual = '';
 let camaraTrasera = true;
-let catalogoBrigadistas = [];
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     iniciarRelojOficial();
     configurarSidebarMovil();
-    cargarCatalogoBrigadistas();
-    inicializarCamara();
-    configurarControlesCamara();
-    obtenerUbicacionPreliminar();
+    configurarCierreSesion();
+    const puedeRegistrar = await cargarDatosBrigadistaAutenticado();
+    if (puedeRegistrar) {
+        inicializarCamara();
+        configurarControlesCamara();
+    } else {
+        const estadoCamara = document.getElementById('textoEstadoCamara');
+        if (estadoCamara) estadoCamara.textContent = 'El registro está deshabilitado para esta cuenta.';
+    }
 });
 
-// Reloj Oficial en Tiempo Real (Zona Sinaloa)
+// Reloj Oficial en Tiempo Real (Sinaloa)
 function iniciarRelojOficial() {
     const contenedorReloj = document.getElementById('relojServidor');
     function actualizarHora() {
@@ -37,14 +40,12 @@ function iniciarRelojOficial() {
     setInterval(actualizarHora, 1000);
 }
 
-// Menú Lateral Móvil
+// Menú Móvil
 function configurarSidebarMovil() {
     const btnToggle = document.getElementById('btnToggleSidebar');
     const sidebar = document.getElementById('sidebarMenu');
     if (btnToggle && sidebar) {
-        btnToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('abierta');
-        });
+        btnToggle.addEventListener('click', () => sidebar.classList.toggle('abierta'));
         document.addEventListener('click', (e) => {
             if (sidebar.classList.contains('abierta') && !sidebar.contains(e.target) && !btnToggle.contains(e.target)) {
                 sidebar.classList.remove('abierta');
@@ -53,57 +54,60 @@ function configurarSidebarMovil() {
     }
 }
 
-// Cargar Padrón de Brigadistas
-async function cargarCatalogoBrigadistas() {
-    try {
-        const respuesta = await fetch('/api/asistencia/brigadistas');
-        if (!respuesta.ok) throw new Error('Error al consultar lista de brigadistas');
-        catalogoBrigadistas = await respuesta.json();
-        
-        const select = document.getElementById('selectBrigadista');
-        if (!select) return;
-
-        select.innerHTML = '';
-        catalogoBrigadistas.forEach(b => {
-            const opt = document.createElement('option');
-            opt.value = b.matricula;
-            opt.textContent = `${b.matricula} - ${b.nombreCompleto}`;
-            select.appendChild(opt);
-        });
-
-        // Configurar evento de cambio
-        select.addEventListener('change', (e) => {
-            seleccionarBrigadista(e.target.value);
-        });
-
-        // Seleccionar por defecto el primer brigadista (Erik Ortiz Leal)
-        if (catalogoBrigadistas.length > 0) {
-            seleccionarBrigadista(catalogoBrigadistas[0].matricula);
-        }
-    } catch (err) {
-        console.error('Error cargando brigadistas:', err);
+// Cierre de sesión
+function configurarCierreSesion() {
+    async function cerrar() {
+        try {
+            await fetch('/api/auth/logout', { method: 'POST' });
+        } catch (e) {}
+        localStorage.removeItem('sigeb_usuario');
+        window.location.href = '/login';
     }
+
+    const btn1 = document.getElementById('btnCerrarSesionSidebar');
+    const btn2 = document.getElementById('btnCerrarSesionTopbar');
+    if (btn1) btn1.addEventListener('click', (e) => { e.preventDefault(); cerrar(); });
+    if (btn2) btn2.addEventListener('click', (e) => { e.preventDefault(); cerrar(); });
 }
 
-function seleccionarBrigadista(matricula) {
-    matriculaActual = matricula;
-    const select = document.getElementById('selectBrigadista');
-    if (select) select.value = matricula;
+// Cargar Datos del Brigadista Autenticado (Sin selector manual)
+async function cargarDatosBrigadistaAutenticado() {
+    try {
+        const respuesta = await fetch('/api/auth/perfil');
+        if (!respuesta.ok) {
+            window.location.href = '/login';
+            return false;
+        }
+        const datos = await respuesta.json();
+        const usuario = datos.usuario;
 
-    const brigadista = catalogoBrigadistas.find(b => b.matricula === matricula);
-    if (!brigadista) return;
+        if (usuario.rol !== 'BRIGADISTA') {
+            window.location.href = '/panel-asesora';
+            return false;
+        }
 
-    // Actualizar ficha visual de identidad
-    const iniciales = obtenerIniciales(brigadista.nombreCompleto);
-    document.getElementById('lblNombreCompleto').textContent = brigadista.nombreCompleto;
-    document.getElementById('lblMatriculaTexto').textContent = brigadista.matricula;
-    document.getElementById('avatarPrincipal').textContent = iniciales;
-    document.getElementById('sidebarAvatar').textContent = iniciales;
-    document.getElementById('sidebarUserName').textContent = brigadista.nombreCompleto;
-    document.getElementById('lblEstatusBrigadista').textContent = brigadista.estatus;
+        matriculaActual = usuario.matricula;
+        if (!matriculaActual) { window.location.href = '/login'; return false; }
 
-    // Consultar estado de jornada en el servidor
-    actualizarEstadoJornadaServidor(matricula);
+        // Llenar datos de la ficha personal
+        const iniciales = obtenerIniciales(usuario.nombreCompleto);
+        document.getElementById('lblNombreCompleto').textContent = usuario.nombreCompleto;
+        document.getElementById('lblMatriculaTexto').textContent = matriculaActual;
+        document.getElementById('avatarPrincipal').textContent = iniciales;
+        document.getElementById('sidebarAvatar').textContent = iniciales;
+        document.getElementById('sidebarUserName').textContent = usuario.nombreCompleto;
+        document.getElementById('lblEstatusBrigadista').textContent = 'Consultando estado';
+
+        if (usuario.carrera) {
+            document.getElementById('lblCarreraBrigadista').textContent = usuario.carrera;
+        }
+
+        // Consultar estado de jornada de este brigadista
+        return await actualizarEstadoJornadaServidor();
+    } catch (e) {
+        console.error('Error al cargar perfil:', e);
+        return false;
+    }
 }
 
 function obtenerIniciales(nombre) {
@@ -113,20 +117,24 @@ function obtenerIniciales(nombre) {
     return (partes[0][0] + partes[1][0]).toUpperCase();
 }
 
-async function actualizarEstadoJornadaServidor(matricula) {
+async function actualizarEstadoJornadaServidor() {
     try {
-        const res = await fetch(`/api/asistencia/estado/${encodeURIComponent(matricula)}`);
-        if (!res.ok) throw new Error('No fue posible consultar estado de jornada');
+        const res = await fetch('/api/asistencia/estado/me');
+        if (!res.ok) throw new Error('Error al consultar estado');
         const datos = await res.json();
+        const etiquetaEstatus = document.getElementById('lblEstatusBrigadista');
+        if (etiquetaEstatus) etiquetaEstatus.textContent = datos.estatus || 'Sin estado';
+        if (datos.estatus !== 'ACTIVO') {
+            const estadoCamara = document.getElementById('textoEstadoCamara');
+            if (estadoCamara) estadoCamara.textContent = 'Cuenta inactiva: el registro de asistencia está deshabilitado.';
+            return false;
+        }
 
-        // Actualizar fecha
         const lblFecha = document.getElementById('lblFechaActual');
         if (lblFecha) lblFecha.textContent = datos.fecha;
 
-        // Actualizar barra de progreso de horas (Meta: 480 horas)
         actualizarProgresoHoras(datos.horasAcumuladas || 0, datos.horasRequeridas || 480);
 
-        // Actualizar insignias de estado de jornada
         const badgeEstado = document.getElementById('badgeEstadoJornada');
         const bannerAccion = document.getElementById('bannerProximoMarcaje');
         const tituloAccion = document.getElementById('lblTituloAccion');
@@ -138,7 +146,7 @@ async function actualizarEstadoJornadaServidor(matricula) {
 
             bannerAccion.className = 'banner-accion-actual banner-salida-pendiente';
             tituloAccion.textContent = 'Próximo marcaje: SALIDA';
-            detalleAccion.textContent = `Entrada registrada hoy a las ${datos.jornadaAbierta.horaEntrada}. Al escanear el QR se registrará su salida y se sumarán sus horas.`;
+            detalleAccion.textContent = `Entrada registrada hoy a las ${datos.jornadaAbierta.horaEntrada}. Al escanear el QR se registrará su salida y se sumarán sus horas de servicio.`;
         } else if (datos.estadoJornada === 'JORNADA_CONCLUIDA') {
             badgeEstado.className = 'badge-jornada-estado estado-concluida';
             badgeEstado.textContent = 'Jornada del día concluida';
@@ -154,8 +162,10 @@ async function actualizarEstadoJornadaServidor(matricula) {
             tituloAccion.textContent = 'Próximo marcaje: ENTRADA';
             detalleAccion.textContent = 'Alinee el código QR oficial de la estación frente a la cámara para iniciar su turno.';
         }
+        return true;
     } catch (e) {
         console.error('Error al actualizar estado:', e);
+        return false;
     }
 }
 
@@ -178,9 +188,7 @@ function actualizarProgresoHoras(acumuladas, requeridas) {
 function configurarControlesCamara() {
     const btnReiniciar = document.getElementById('btnReiniciarCamara');
     if (btnReiniciar) {
-        btnReiniciar.addEventListener('click', () => {
-            inicializarCamara();
-        });
+        btnReiniciar.addEventListener('click', () => inicializarCamara());
     }
 
     const btnCambiar = document.getElementById('btnCambiarCamara');
@@ -198,17 +206,12 @@ function inicializarCamara() {
     if (!contenedor) return;
 
     if (html5QrScanner) {
-        try {
-            html5QrScanner.stop().catch(() => {});
-        } catch (e) {}
+        try { html5QrScanner.stop().catch(() => {}); } catch (e) {}
     }
 
     html5QrScanner = new Html5Qrcode('lector-camara');
     const modo = camaraTrasera ? { facingMode: 'environment' } : { facingMode: 'user' };
-    const configuracion = {
-        fps: 10,
-        qrbox: { width: 220, height: 220 }
-    };
+    const configuracion = { fps: 10, qrbox: { width: 220, height: 220 } };
 
     if (textoEstado) textoEstado.textContent = 'Iniciando cámara institucional...';
 
@@ -218,49 +221,17 @@ function inicializarCamara() {
         alDetectarQR
     ).then(() => {
         if (textoEstado) textoEstado.textContent = 'Cámara activa · Enfoque el código QR oficial';
-    }).catch(err => {
-        console.warn('Error al iniciar cámara primaria:', err);
-        // Fallback al otro lente
+    }).catch(() => {
         html5QrScanner.start(
             { facingMode: camaraTrasera ? 'user' : 'environment' },
             configuracion,
             alDetectarQR
         ).then(() => {
             if (textoEstado) textoEstado.textContent = 'Cámara activa (Lente secundario)';
-        }).catch(errFinal => {
+        }).catch(() => {
             if (textoEstado) textoEstado.textContent = 'Cámara no accesible. Verifique permisos HTTPS.';
         });
     });
-}
-
-function obtenerUbicacionPreliminar() {
-    if (!('geolocation' in navigator)) return;
-    navigator.geolocation.getCurrentPosition((pos) => {
-        const distanciaEstimada = calcularDistanciaAproximada(pos.coords.latitude, pos.coords.longitude, 25.7904, -108.9958);
-        const lblDist = document.getElementById('lblDistanciaCalculada');
-        const badgeGps = document.getElementById('badgeEstadoGps');
-        if (lblDist) lblDist.textContent = `Distancia: ${distanciaEstimada}m de la sede`;
-        if (badgeGps) {
-            if (distanciaEstimada <= 300) {
-                badgeGps.className = 'badge-geocerca geocerca-valida';
-                badgeGps.textContent = 'En perímetro permitido (300m)';
-            } else {
-                badgeGps.className = 'badge-geocerca geocerca-invalida';
-                badgeGps.textContent = `Fuera de rango (${distanciaEstimada}m)`;
-            }
-        }
-    }, () => {}, { enableHighAccuracy: true });
-}
-
-function calcularDistanciaAproximada(lat1, lon1, lat2, lon2) {
-    const R = 6371000;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return Math.round(R * c);
 }
 
 // Detección de Código QR
@@ -269,7 +240,7 @@ function alDetectarQR(codigoQRLeido) {
     escaneoBloqueado = true;
 
     const textoEstado = document.getElementById('textoEstadoCamara');
-    if (textoEstado) textoEstado.textContent = 'Código QR detectado. Obteniendo coordenadas GPS...';
+    if (textoEstado) textoEstado.textContent = 'Código detectado. Verificando satélites GPS...';
 
     const contRes = document.getElementById('contenedorResultado');
     if (contRes) {
@@ -308,14 +279,13 @@ function alDetectarQR(codigoQRLeido) {
     );
 }
 
-// Envío seguro al Servidor
+// Envío al Servidor
 async function enviarMarcajeServidor(codigoQr, latitud, longitud) {
     try {
         const respuesta = await fetch('/api/asistencia/registro', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                matricula: matriculaActual,
                 codigoQr: codigoQr,
                 latitud: latitud,
                 longitud: longitud
@@ -331,8 +301,7 @@ async function enviarMarcajeServidor(codigoQr, latitud, longitud) {
                 mensaje: datos.mensaje,
                 registro: datos.registro
             });
-            // Refrescar estado y horas
-            actualizarEstadoJornadaServidor(matriculaActual);
+            actualizarEstadoJornadaServidor();
         } else {
             mostrarResultadoUI({
                 exito: false,
@@ -355,49 +324,47 @@ function mostrarResultadoUI(resultado) {
     const contenedor = document.getElementById('contenedorResultado');
     if (!contenedor) return;
 
-    if (resultado.exito) {
+    const recibo = document.createElement('div');
+    recibo.className = `recibo-marcaje-oficial ${resultado.exito ? 'recibo-exitoso' : 'recibo-error'}`;
+
+    const titulo = document.createElement('div');
+    titulo.className = 'recibo-titulo';
+    titulo.textContent = resultado.exito
+        ? (resultado.tipo === 'ENTRADA' ? 'Registro de entrada confirmado' : 'Registro de salida confirmado')
+        : 'Registro rechazado';
+    recibo.appendChild(titulo);
+
+    const mensaje = document.createElement('div');
+    mensaje.className = 'small mb-2';
+    mensaje.textContent = resultado.mensaje || 'No fue posible completar la operación.';
+    recibo.appendChild(mensaje);
+
+    if (resultado.exito && resultado.registro) {
+        const registro = resultado.registro;
         const esEntrada = resultado.tipo === 'ENTRADA';
-        contenedor.innerHTML = `
-            <div class="recibo-marcaje-oficial recibo-exitoso">
-                <div class="recibo-titulo">${esEntrada ? 'Marcaje de Entrada Confirmado' : 'Marcaje de Salida Confirmado'}</div>
-                <div class="small mb-2">${resultado.mensaje}</div>
-                <div class="recibo-linea">
-                    <span>Brigadista:</span>
-                    <strong>${resultado.registro.nombreCompleto}</strong>
-                </div>
-                <div class="recibo-linea">
-                    <span>Hora oficial registrada:</span>
-                    <strong>${esEntrada ? resultado.registro.horaEntrada : resultado.registro.horaSalida}</strong>
-                </div>
-                <div class="recibo-linea">
-                    <span>Distancia a la estación:</span>
-                    <strong>${resultado.registro.distanciaMetros} metros</strong>
-                </div>
-                ${!esEntrada ? `
-                <div class="recibo-linea">
-                    <span>Horas laboradas hoy:</span>
-                    <strong>${resultado.registro.horasJornada} hrs</strong>
-                </div>
-                <div class="recibo-linea">
-                    <span>Total acumulado:</span>
-                    <strong>${resultado.registro.horasAcumuladasTotales} / 480 hrs</strong>
-                </div>
-                ` : ''}
-            </div>
-        `;
-    } else {
-        contenedor.innerHTML = `
-            <div class="recibo-marcaje-oficial recibo-error">
-                <div class="recibo-titulo">Registro Rechazado</div>
-                <div class="small">${resultado.mensaje}</div>
-                ${resultado.distancia ? `
-                <div class="small mt-2 pt-1 border-top border-danger-subtle">
-                    Distancia detectada: ${resultado.distancia}m (Máximo permitido: ${resultado.radioPermitido}m)
-                </div>
-                ` : ''}
-            </div>
-        `;
+        agregarLineaRecibo(recibo, 'Brigadista:', registro.nombreCompleto);
+        agregarLineaRecibo(recibo, 'Hora oficial registrada:', esEntrada ? registro.horaEntrada : registro.horaSalida);
+        agregarLineaRecibo(recibo, 'Distancia a la estación:', `${registro.distanciaMetros} metros`);
+        if (!esEntrada) {
+            agregarLineaRecibo(recibo, 'Horas de la jornada:', `${Number(registro.horasJornada).toFixed(2)} h`);
+            agregarLineaRecibo(recibo, 'Total acumulado:', `${Number(registro.horasAcumuladasTotales).toFixed(2)} / 480 h`);
+        }
+    } else if (resultado.distancia !== undefined && resultado.distancia !== null) {
+        agregarLineaRecibo(recibo, 'Distancia detectada:', `${resultado.distancia} m (máximo ${resultado.radioPermitido} m)`);
     }
+
+    contenedor.replaceChildren(recibo);
+}
+
+function agregarLineaRecibo(contenedor, etiqueta, valor) {
+    const linea = document.createElement('div');
+    linea.className = 'recibo-linea';
+    const nombre = document.createElement('span');
+    nombre.textContent = etiqueta;
+    const contenido = document.createElement('strong');
+    contenido.textContent = valor === undefined || valor === null ? '—' : String(valor);
+    linea.append(nombre, contenido);
+    contenedor.appendChild(linea);
 }
 
 function desbloquearCamara(ms) {

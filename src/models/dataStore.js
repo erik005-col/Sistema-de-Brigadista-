@@ -1,12 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
+const crypto = require('crypto');
 
 const Brigadista = require('./Brigadista');
 const CodigoQR = require('./CodigoQR');
 const Asistencia = require('./Asistencia');
 
-const DATA_DIR = path.join(__dirname, '../../data');
+const DATA_DIR = process.env.SIGEB_DATA_DIR || path.join(__dirname, '../../data');
 const BRIGADISTAS_FILE = path.join(DATA_DIR, 'brigadistas.json');
 const CODIGOS_QR_FILE = path.join(DATA_DIR, 'codigos_qr.json');
 const ASISTENCIAS_FILE = path.join(DATA_DIR, 'asistencias.json');
@@ -40,7 +41,7 @@ const BRIGADISTAS_SEMILLA = [
 ];
 
 const QR_OFICIAL_SEMILLA = {
-    codigo: 'SIGEB-ESTACION-EJIDO-FM-2026',
+    codigo: `SIGEB-QR-V1.${crypto.randomBytes(24).toString('base64url')}`,
     estacion: 'Punto de Control Principal - Ejido Ricardo Flores Magón',
     descripcion: 'Código QR Institucional de la Estación de Asistencia',
     vigente: true,
@@ -93,10 +94,13 @@ async function sincronizarSemillasMongo() {
         if (totalBrigadistas === 0) {
             await Brigadista.insertMany(BRIGADISTAS_SEMILLA);
         }
-        const totalQR = await CodigoQR.countDocuments();
-        if (totalQR === 0) {
-            await CodigoQR.create(QR_OFICIAL_SEMILLA);
-        }
+        // Los códigos históricos predecibles se desactivan durante la migración.
+        await CodigoQR.updateMany(
+            { codigo: { $in: ['SIGEB-ESTACION-EJIDO-FM-2026', '20261234', 'ESTACION_EJIDO_FLORES_MAGON'] } },
+            { $set: { vigente: false } }
+        );
+        const qrVigente = await CodigoQR.exists({ vigente: true });
+        if (!qrVigente) await CodigoQR.create(QR_OFICIAL_SEMILLA);
     } catch (err) {
         console.error('Error al sincronizar datos semilla en MongoDB:', err.message);
     }
@@ -119,25 +123,23 @@ const BrigadistaRepo = {
         return leerJSON(BRIGADISTAS_FILE, memoriaBrigadistas);
     },
 
-    async actualizarHoras(matricula, horasSumadas) {
+    async establecerHoras(matricula, horasAcumuladas) {
+        const horas = Math.max(0, Math.round(Number(horasAcumuladas) * 100) / 100);
         if (usaMongo()) {
             return await Brigadista.findOneAndUpdate(
                 { matricula: matricula.trim() },
-                { $inc: { horasAcumuladas: horasSumadas } },
+                { $set: { horasAcumuladas: horas, ...(horas >= 480 ? { estatus: 'CONCLUIDO' } : {}) } },
                 { new: true }
             );
         }
         const lista = leerJSON(BRIGADISTAS_FILE, memoriaBrigadistas);
-        const brig = lista.find(b => b.matricula.trim() === matricula.trim());
-        if (brig) {
-            brig.horasAcumuladas = Math.round(((brig.horasAcumuladas || 0) + horasSumadas) * 100) / 100;
-            if (brig.horasAcumuladas >= (brig.horasRequeridas || 480)) {
-                brig.estatus = 'CONCLUIDO';
-            }
-            memoriaBrigadistas = lista;
-            escribirJSON(BRIGADISTAS_FILE, lista);
-        }
-        return brig;
+        const brigadista = lista.find(item => item.matricula.trim() === matricula.trim());
+        if (!brigadista) return null;
+        brigadista.horasAcumuladas = horas;
+        if (horas >= (brigadista.horasRequeridas || 480)) brigadista.estatus = 'CONCLUIDO';
+        memoriaBrigadistas = lista;
+        escribirJSON(BRIGADISTAS_FILE, lista);
+        return brigadista;
     }
 };
 
@@ -145,14 +147,10 @@ const BrigadistaRepo = {
 const CodigoQRRepo = {
     async obtenerVigente() {
         if (usaMongo()) {
-            let qr = await CodigoQR.findOne({ vigente: true }).sort({ createdAt: -1 });
-            if (!qr) {
-                qr = await CodigoQR.create(QR_OFICIAL_SEMILLA);
-            }
-            return qr;
+            return await CodigoQR.findOne({ vigente: true }).sort({ createdAt: -1 });
         }
         const lista = leerJSON(CODIGOS_QR_FILE, memoriaCodigosQR);
-        return lista.find(q => q.vigente === true) || lista[0];
+        return lista.find(q => q.vigente === true) || null;
     },
 
     async buscarPorCodigo(codigo) {
@@ -183,25 +181,35 @@ const CodigoQRRepo = {
         memoriaCodigosQR = lista;
         escribirJSON(CODIGOS_QR_FILE, lista);
         return nuevo;
+    },
+
+    async desactivarTodos() {
+        if (usaMongo()) {
+            const resultado = await CodigoQR.updateMany({ vigente: true }, { $set: { vigente: false } });
+            return resultado.modifiedCount;
+        }
+        const lista = leerJSON(CODIGOS_QR_FILE, memoriaCodigosQR);
+        let modificados = 0;
+        lista.forEach(qr => {
+            if (qr.vigente) { qr.vigente = false; modificados += 1; }
+        });
+        memoriaCodigosQR = lista;
+        escribirJSON(CODIGOS_QR_FILE, lista);
+        return modificados;
     }
 };
 
 // Operaciones para Asistencias
 const AsistenciaRepo = {
-    async buscarJornadaAbierta(matricula, fecha) {
+    async buscarJornadaAbierta(matricula) {
         if (usaMongo()) {
             return await Asistencia.findOne({
                 matricula: matricula.trim(),
-                fecha: fecha,
                 estadoJornada: 'ABIERTA'
-            });
+            }).sort({ fechaHoraEntrada: -1, createdAt: -1 });
         }
         const lista = leerJSON(ASISTENCIAS_FILE, memoriaAsistencias);
-        return lista.find(a => 
-            a.matricula.trim() === matricula.trim() && 
-            a.fecha === fecha && 
-            a.estadoJornada === 'ABIERTA'
-        ) || null;
+        return lista.find(a => a.matricula.trim() === matricula.trim() && a.estadoJornada === 'ABIERTA') || null;
     },
 
     async buscarJornadaCompletadaHoy(matricula, fecha) {
@@ -238,11 +246,12 @@ const AsistenciaRepo = {
 
     async registrarSalida(asistenciaId, datosSalida) {
         if (usaMongo()) {
-            return await Asistencia.findByIdAndUpdate(
-                asistenciaId,
+            return await Asistencia.findOneAndUpdate(
+                { _id: asistenciaId, estadoJornada: 'ABIERTA', horaSalida: null },
                 {
                     $set: {
                         horaSalida: datosSalida.horaSalida,
+                        fechaHoraSalida: datosSalida.fechaHoraSalida,
                         horasJornada: datosSalida.horasJornada,
                         estadoJornada: 'COMPLETADA',
                         ubicacionSalida: datosSalida.ubicacionSalida,
@@ -255,7 +264,9 @@ const AsistenciaRepo = {
         const lista = leerJSON(ASISTENCIAS_FILE, memoriaAsistencias);
         const index = lista.findIndex(a => (a._id === asistenciaId || a.id === asistenciaId));
         if (index !== -1) {
+            if (lista[index].estadoJornada !== 'ABIERTA' || lista[index].horaSalida) return null;
             lista[index].horaSalida = datosSalida.horaSalida;
+            lista[index].fechaHoraSalida = datosSalida.fechaHoraSalida;
             lista[index].horasJornada = datosSalida.horasJornada;
             lista[index].estadoJornada = 'COMPLETADA';
             lista[index].ubicacionSalida = datosSalida.ubicacionSalida;
@@ -267,6 +278,29 @@ const AsistenciaRepo = {
             return lista[index];
         }
         return null;
+    },
+
+    async calcularHorasCompletadas(matricula) {
+        if (usaMongo()) {
+            const resultado = await Asistencia.aggregate([
+                { $match: { matricula: matricula.trim(), estadoJornada: 'COMPLETADA', discrepancia: { $ne: true } } },
+                { $group: { _id: null, total: { $sum: '$horasJornada' } } }
+            ]);
+            return Math.round((resultado[0]?.total || 0) * 100) / 100;
+        }
+        const lista = leerJSON(ASISTENCIAS_FILE, memoriaAsistencias);
+        const total = lista
+            .filter(a => a.matricula.trim() === matricula.trim() && a.estadoJornada === 'COMPLETADA' && a.discrepancia !== true)
+            .reduce((suma, a) => suma + (Number(a.horasJornada) || 0), 0);
+        return Math.round(total * 100) / 100;
+    },
+
+    async obtenerPorMatricula(matricula, limite = 100) {
+        if (usaMongo()) {
+            return await Asistencia.find({ matricula: matricula.trim() }).sort({ fechaHoraEntrada: -1, createdAt: -1 }).limit(limite);
+        }
+        const lista = leerJSON(ASISTENCIAS_FILE, memoriaAsistencias);
+        return lista.filter(registro => registro.matricula.trim() === matricula.trim()).slice(0, limite);
     },
 
     async obtenerHistorial(limite = 100) {

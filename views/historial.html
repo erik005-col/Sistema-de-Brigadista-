@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGEB - Auditoría y Registro de Asistencias</title>
+    <title>SIGEB - Historial de Asistencia</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="/css/global.css" rel="stylesheet">
     <link href="/css/historial.css" rel="stylesheet">
@@ -30,13 +30,13 @@
                         <span>Asistencia y Marcaje</span>
                     </a>
                 </li>
-                <li>
+                <li id="navConfiguracionQR">
                     <a href="/configuracion-qr" class="sidebar-nav-link">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                         <span>Punto de Control (QR)</span>
                     </a>
                 </li>
-                <li>
+                <li id="navHistorialAdmin">
                     <a href="/historial" class="sidebar-nav-link active">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                         <span>Auditoría de Registros</span>
@@ -45,10 +45,10 @@
             </ul>
 
             <div class="sidebar-user">
-                <div class="user-avatar-initials">EO</div>
+                <div class="user-avatar-initials" id="avatarUsuario">--</div>
                 <div class="user-info-text">
-                    <p class="user-name">Erik Ortiz Leal</p>
-                    <p class="user-role">Brigadista Activo</p>
+                    <p class="user-name" id="nombreUsuario">Usuario SIGEB</p>
+                    <p class="user-role" id="rolUsuario">Administración</p>
                 </div>
             </div>
         </aside>
@@ -63,7 +63,7 @@
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     </button>
                     <div>
-                        <h2 class="topbar-title">Auditoría de Asistencias</h2>
+                        <h2 class="topbar-title" id="tituloHistorial">Historial de Asistencia</h2>
                         <span class="topbar-subtitle">Historial de marcajes validados por geolocalización GPS</span>
                     </div>
                 </div>
@@ -84,7 +84,7 @@
                         <p class="text-muted small mb-0">Registros de entrada, salida y cálculo automático de horas de servicio</p>
                     </div>
                     <div class="d-flex gap-2">
-                        <input type="text" id="inputFiltro" class="form-control form-control-sm" placeholder="Buscar por matrícula o nombre..." style="max-width: 250px;">
+                        <input type="text" id="inputFiltro" class="form-control form-control-sm filtro-historial" placeholder="Buscar por matrícula o nombre...">
                         <button type="button" id="btnRefrescarHistorial" class="btn btn-sm btn-sigeb-secundario">
                             Actualizar
                         </button>
@@ -133,13 +133,5 @@
     <!-- Scripts Modulares -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/historial.js"></script>
-    <script>
-        // Toggle menú móvil en esta vista
-        const btnToggle = document.getElementById('btnToggleSidebar');
-        const sidebar = document.getElementById('sidebarMenu');
-        if (btnToggle && sidebar) {
-            btnToggle.addEventListener('click', () => sidebar.classList.toggle('abierta'));
-        }
-    </script>
 </body>
 </html>

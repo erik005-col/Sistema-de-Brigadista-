@@ -42,4 +42,7 @@ const codigoQRSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
+codigoQRSchema.index({ vigente: 1, fechaExpiracion: 1 });
+codigoQRSchema.index({ vigente: 1, createdAt: -1 });
+
 module.exports = mongoose.models.CodigoQR || mongoose.model('CodigoQR', codigoQRSchema);

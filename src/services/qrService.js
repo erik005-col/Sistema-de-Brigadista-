@@ -1,84 +1,75 @@
+const crypto = require('crypto');
 const { CodigoQRRepo } = require('../models/dataStore');
 const { COORDENADAS_EJIDO } = require('../utils/geoUtils');
 
 const ESTACION_OFICIAL = {
-    codigo: 'SIGEB-ESTACION-EJIDO-FM-2026',
     estacion: 'Punto de Control Principal - Ejido Ricardo Flores Magón',
-    descripcion: 'Código QR Institucional de la Estación de Asistencia'
+    descripcion: 'Código QR institucional para el registro de asistencia.'
 };
 
+function generarCodigoSeguro() {
+    return `SIGEB-QR-V1.${crypto.randomBytes(24).toString('base64url')}`;
+}
+
 async function obtenerCodigoOficial() {
-    let qr = await CodigoQRRepo.obtenerVigente();
-    if (!qr) {
-        qr = await CodigoQRRepo.crearOActualizar({
-            codigo: ESTACION_OFICIAL.codigo,
-            estacion: ESTACION_OFICIAL.estacion,
-            descripcion: ESTACION_OFICIAL.descripcion,
-            latitudReferencia: COORDENADAS_EJIDO.latitud,
-            longitudReferencia: COORDENADAS_EJIDO.longitud,
-            radioPermitidoMetros: COORDENADAS_EJIDO.radioPermitidoMetros
-        });
-    }
-    return qr;
+    return CodigoQRRepo.obtenerVigente();
 }
 
 async function validarCodigoQr(codigoRecibido) {
-    if (!codigoRecibido || typeof codigoRecibido !== 'string') {
-        return { valido: false, mensaje: 'El código QR no fue proporcionado o tiene un formato no válido.' };
+    if (typeof codigoRecibido !== 'string' || !codigoRecibido.trim() || codigoRecibido.length > 200) {
+        return { valido: false, mensaje: 'El código QR no fue proporcionado o tiene un formato inválido.' };
     }
 
-    const limpio = codigoRecibido.trim();
-    const qrRegistrado = await CodigoQRRepo.buscarPorCodigo(limpio);
-
-    // Si coincide con el código registrado y está vigente
-    if (qrRegistrado && qrRegistrado.vigente) {
-        return {
-            valido: true,
-            codigo: qrRegistrado.codigo,
-            estacion: qrRegistrado.estacion,
-            latitud: qrRegistrado.latitudReferencia,
-            longitud: qrRegistrado.longitudReferencia,
-            radioMetros: qrRegistrado.radioPermitidoMetros
-        };
+    const qrRegistrado = await CodigoQRRepo.buscarPorCodigo(codigoRecibido.trim());
+    if (!qrRegistrado || qrRegistrado.vigente !== true) {
+        return { valido: false, mensaje: 'El código QR no está autorizado o fue desactivado.' };
     }
 
-    // Compatibilidad institucional si coincide con la clave oficial predeterminada
-    if (limpio === ESTACION_OFICIAL.codigo || limpio === '20261234' || limpio === 'ESTACION_EJIDO_FLORES_MAGON') {
-        return {
-            valido: true,
-            codigo: ESTACION_OFICIAL.codigo,
-            estacion: ESTACION_OFICIAL.estacion,
-            latitud: COORDENADAS_EJIDO.latitud,
-            longitud: COORDENADAS_EJIDO.longitud,
-            radioMetros: COORDENADAS_EJIDO.radioPermitidoMetros
-        };
+    if (qrRegistrado.fechaExpiracion) {
+        const expiracion = new Date(qrRegistrado.fechaExpiracion).getTime();
+        if (!Number.isFinite(expiracion) || expiracion <= Date.now()) {
+            return { valido: false, mensaje: 'El código QR ha expirado o tiene una fecha de vigencia inválida.' };
+        }
+    }
+
+    const latitud = Number(qrRegistrado.latitudReferencia);
+    const longitud = Number(qrRegistrado.longitudReferencia);
+    const radioMetros = Number(qrRegistrado.radioPermitidoMetros);
+    if (!Number.isFinite(latitud) || !Number.isFinite(longitud) || !Number.isFinite(radioMetros) || radioMetros <= 0) {
+        return { valido: false, mensaje: 'La configuración geográfica del código QR no es válida.' };
     }
 
     return {
-        valido: false,
-        mensaje: 'El código QR escaneado no corresponde a una estación oficial autorizada o ha expirado.'
+        valido: true,
+        codigo: qrRegistrado.codigo,
+        estacion: qrRegistrado.estacion,
+        latitud,
+        longitud,
+        radioMetros
     };
 }
 
 async function renovarCodigoEstacion(nuevaDescripcion = '') {
-    const sufijoAleatorio = Math.random().toString(36).substring(2, 7).toUpperCase();
-    const nuevoCodigo = `SIGEB-ESTACION-FM-${sufijoAleatorio}-2026`;
-    
-    const qr = await CodigoQRRepo.crearOActualizar({
-        codigo: nuevoCodigo,
+    return CodigoQRRepo.crearOActualizar({
+        codigo: generarCodigoSeguro(),
         estacion: ESTACION_OFICIAL.estacion,
-        descripcion: nuevaDescripcion || 'Código renovado institucional para punto de control',
+        descripcion: nuevaDescripcion || ESTACION_OFICIAL.descripcion,
         latitudReferencia: COORDENADAS_EJIDO.latitud,
         longitudReferencia: COORDENADAS_EJIDO.longitud,
-        radioPermitidoMetros: COORDENADAS_EJIDO.radioPermitidoMetros
+        radioPermitidoMetros: COORDENADAS_EJIDO.radioPermitidoMetros,
+        fechaExpiracion: null
     });
+}
 
-    return qr;
+async function desactivarCodigoEstacion() {
+    return CodigoQRRepo.desactivarTodos();
 }
 
 module.exports = {
     ESTACION_OFICIAL,
+    generarCodigoSeguro,
     obtenerCodigoOficial,
     validarCodigoQr,
-    renovarCodigoEstacion
+    renovarCodigoEstacion,
+    desactivarCodigoEstacion
 };

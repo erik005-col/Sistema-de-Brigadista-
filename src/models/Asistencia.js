@@ -21,8 +21,17 @@ const asistenciaSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    fechaHoraEntrada: {
+        type: Date,
+        required: true,
+        index: true
+    },
     horaSalida: {
         type: String,
+        default: null
+    },
+    fechaHoraSalida: {
+        type: Date,
         default: null
     },
     horasJornada: {
@@ -62,7 +71,11 @@ const asistenciaSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
-// Índice compuesto para búsqueda eficiente de jornada abierta por matrícula y fecha
-asistenciaSchema.index({ matricula: 1, fecha: 1, estadoJornada: 1 });
+// Solo puede existir una jornada abierta por brigadista, incluso si cruza la medianoche.
+asistenciaSchema.index(
+    { matricula: 1 },
+    { unique: true, partialFilterExpression: { estadoJornada: 'ABIERTA' }, name: 'una_jornada_abierta_por_brigadista' }
+);
+asistenciaSchema.index({ matricula: 1, fecha: -1, estadoJornada: 1 });
 
 module.exports = mongoose.models.Asistencia || mongoose.model('Asistencia', asistenciaSchema);

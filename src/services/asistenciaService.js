@@ -1,40 +1,32 @@
 const { BrigadistaRepo, AsistenciaRepo } = require('../models/dataStore');
 const qrService = require('./qrService');
 const { validarUbicacion } = require('../utils/geoUtils');
-const { 
-    obtenerFechaActualSinaloa, 
-    obtenerHoraActualSinaloa, 
-    calcularDiferenciaHoras 
+const {
+    obtenerFechaActualSinaloa,
+    obtenerHoraActualSinaloa,
+    calcularDiferenciaHoras
 } = require('../utils/timeZone');
 
-// Registro en memoria de bloqueos temporales para prevenir peticiones simultáneas (race conditions)
 const bloqueosConcurrencia = new Set();
+const DURACION_MINIMA_JORNADA_MS = 30 * 1000;
 
 async function obtenerEstadoActual(matricula) {
-    if (!matricula) {
-        throw new Error('Matrícula requerida para consultar estado.');
-    }
+    if (!matricula) throw new Error('Matrícula requerida para consultar estado.');
 
     const brigadista = await BrigadistaRepo.buscarPorMatricula(matricula);
-    if (!brigadista) {
-        return {
-            encontrado: false,
-            mensaje: 'Brigadista no encontrado en el padrón institucional.'
-        };
-    }
+    if (!brigadista) return { encontrado: false, mensaje: 'Brigadista no encontrado en el padrón institucional.' };
 
     const fechaHoy = obtenerFechaActualSinaloa();
-    const jornadaAbierta = await AsistenciaRepo.buscarJornadaAbierta(matricula, fechaHoy);
-    const jornadaCompletada = await AsistenciaRepo.buscarJornadaCompletadaHoy(matricula, fechaHoy);
+    const jornadaAbierta = await AsistenciaRepo.buscarJornadaAbierta(matricula);
+    const jornadaCompletada = jornadaAbierta ? null : await AsistenciaRepo.buscarJornadaCompletadaHoy(matricula, fechaHoy);
 
-    let estado = 'SIN_JORNADA';
+    let estadoJornada = 'SIN_JORNADA';
     let siguienteAccion = 'ENTRADA';
-
     if (jornadaAbierta) {
-        estado = 'JORNADA_EN_CURSO';
+        estadoJornada = 'JORNADA_EN_CURSO';
         siguienteAccion = 'SALIDA';
     } else if (jornadaCompletada) {
-        estado = 'JORNADA_CONCLUIDA';
+        estadoJornada = 'JORNADA_CONCLUIDA';
         siguienteAccion = 'CONCLUIDA';
     }
 
@@ -42,16 +34,16 @@ async function obtenerEstadoActual(matricula) {
         encontrado: true,
         matricula: brigadista.matricula,
         nombreCompleto: brigadista.nombreCompleto,
-        horasAcumuladas: brigadista.horasAcumuladas || 0,
-        horasRequeridas: brigadista.horasRequeridas || 480,
+        horasAcumuladas: Number(brigadista.horasAcumuladas) || 0,
+        horasRequeridas: Number(brigadista.horasRequeridas) || 480,
         estatus: brigadista.estatus,
         fecha: fechaHoy,
-        estadoJornada: estado,
-        siguienteAccion: siguienteAccion,
+        estadoJornada,
+        siguienteAccion,
         jornadaAbierta: jornadaAbierta ? {
             id: jornadaAbierta._id || jornadaAbierta.id,
-            horaEntrada: jornadaAbierta.horaEntrada,
-            fecha: jornadaAbierta.fecha
+            fecha: jornadaAbierta.fecha,
+            horaEntrada: jornadaAbierta.horaEntrada
         } : null,
         ultimaJornadaCompletada: jornadaCompletada ? {
             horaEntrada: jornadaCompletada.horaEntrada,
@@ -62,96 +54,73 @@ async function obtenerEstadoActual(matricula) {
 }
 
 async function procesarRegistroAsistencia({ matricula, codigoQr, latitud, longitud }) {
-    if (!matricula || !codigoQr || latitud === undefined || longitud === undefined) {
-        return {
-            exito: false,
-            codigoError: 'DATOS_INCOMPLETOS',
-            mensaje: 'Datos incompletos. Se requiere matrícula, código QR y coordenadas GPS.'
-        };
+    if (typeof matricula !== 'string' || !matricula.trim() || typeof codigoQr !== 'string' ||
+        !codigoQr.trim() || latitud === undefined || longitud === undefined) {
+        return { exito: false, codigoError: 'DATOS_INCOMPLETOS', mensaje: 'Se requieren los datos de la sesión, el código QR y la ubicación.' };
     }
 
     const matLimpia = matricula.trim();
-
-    // Candado contra clics dobles y solicitudes concurrentes
     if (bloqueosConcurrencia.has(matLimpia)) {
-        return {
-            exito: false,
-            codigoError: 'SOLICITUD_DUPLICADA',
-            mensaje: 'Se está procesando una solicitud previa para esta matrícula. Espere unos segundos.'
-        };
+        return { exito: false, codigoError: 'SOLICITUD_DUPLICADA', mensaje: 'Ya existe una solicitud en proceso. Espere un momento antes de intentarlo nuevamente.' };
     }
 
     bloqueosConcurrencia.add(matLimpia);
-
     try {
-        // 1. Validar existencia y estatus del brigadista
         const brigadista = await BrigadistaRepo.buscarPorMatricula(matLimpia);
         if (!brigadista) {
-            return {
-                exito: false,
-                codigoError: 'BRIGADISTA_NO_ENCONTRADO',
-                mensaje: `La matrícula ${matLimpia} no se encuentra registrada en el sistema.`
-            };
+            return { exito: false, codigoError: 'BRIGADISTA_NO_ENCONTRADO', mensaje: 'La cuenta no está asociada a un brigadista registrado.' };
         }
-
         if (brigadista.estatus !== 'ACTIVO') {
-            return {
-                exito: false,
-                codigoError: 'BRIGADISTA_INACTIVO',
-                mensaje: `El brigadista se encuentra con estatus: ${brigadista.estatus}. Contacte a la coordinación.`
-            };
+            return { exito: false, codigoError: 'BRIGADISTA_INACTIVO', mensaje: 'La cuenta no está habilitada para registrar asistencia.' };
         }
 
-        // 2. Validar Código QR oficial de la estación
         const validacionQr = await qrService.validarCodigoQr(codigoQr);
         if (!validacionQr.valido) {
-            return {
-                exito: false,
-                codigoError: 'QR_INVALIDO',
-                mensaje: validacionQr.mensaje
-            };
+            return { exito: false, codigoError: 'QR_INVALIDO', mensaje: validacionQr.mensaje };
         }
 
-        // 3. Validar ubicación geográfica respecto al punto de control del Ejido
         const validacionGeo = validarUbicacion(
-            latitud, 
-            longitud, 
-            validacionQr.latitud, 
-            validacionQr.longitud, 
-            validacionQr.radioMetros
+            latitud, longitud,
+            validacionQr.latitud, validacionQr.longitud, validacionQr.radioMetros
         );
-
+        if (!validacionGeo.coordenadasValidas) {
+            return { exito: false, codigoError: 'UBICACION_INVALIDA', mensaje: 'El navegador no proporcionó coordenadas geográficas válidas.' };
+        }
         if (!validacionGeo.valida) {
             return {
                 exito: false,
                 codigoError: 'UBICACION_FUERA_DE_RANGO',
                 distanciaMetros: validacionGeo.distanciaMetros,
                 radioPermitidoMetros: validacionGeo.radioPermitidoMetros,
-                mensaje: `Ubicación fuera del área autorizada del Ejido Ricardo Flores Magón. Distancia detectada: ${validacionGeo.distanciaMetros}m (Máximo permitido: ${validacionGeo.radioPermitidoMetros}m).`
+                mensaje: `El dispositivo se encuentra fuera del área autorizada. Distancia: ${validacionGeo.distanciaMetros} m; radio permitido: ${validacionGeo.radioPermitidoMetros} m.`
             };
         }
 
-        // 4. Obtener fecha y hora oficial del servidor (Zona Horaria Sinaloa)
-        const fechaServidor = obtenerFechaActualSinaloa();
-        const horaServidor = obtenerHoraActualSinaloa();
-
-        // 5. Determinar tipo de registro evaluando jornadas abiertas en el servidor
-        const jornadaAbierta = await AsistenciaRepo.buscarJornadaAbierta(matLimpia, fechaServidor);
+        const ahora = new Date();
+        const fechaServidor = obtenerFechaActualSinaloa(ahora);
+        const horaServidor = obtenerHoraActualSinaloa(ahora);
+        const jornadaAbierta = await AsistenciaRepo.buscarJornadaAbierta(matLimpia);
 
         if (!jornadaAbierta) {
-            // No existe jornada abierta: corresponde ENTRADA
+            const jornadaCompletada = await AsistenciaRepo.buscarJornadaCompletadaHoy(matLimpia, fechaServidor);
+            if (jornadaCompletada) {
+                return { exito: false, codigoError: 'JORNADA_YA_COMPLETADA', mensaje: 'La jornada de hoy ya tiene entrada y salida registradas.' };
+            }
+
             const nuevaEntrada = await AsistenciaRepo.crearEntrada({
                 matricula: matLimpia,
                 nombreCompleto: brigadista.nombreCompleto,
                 fecha: fechaServidor,
                 horaEntrada: horaServidor,
+                fechaHoraEntrada: ahora.toISOString(),
                 horaSalida: null,
+                fechaHoraSalida: null,
                 horasJornada: 0,
                 estadoJornada: 'ABIERTA',
                 codigoQR: validacionQr.codigo,
                 ubicacionEntrada: {
-                    latitud: parseFloat(latitud),
-                    longitud: parseFloat(longitud),
+                    latitud: Number(latitud),
+                    longitud: Number(longitud),
                     distanciaMetros: validacionGeo.distanciaMetros
                 },
                 discrepancia: false
@@ -160,69 +129,85 @@ async function procesarRegistroAsistencia({ matricula, codigoQr, latitud, longit
             return {
                 exito: true,
                 tipoRegistro: 'ENTRADA',
-                mensaje: `Entrada registrada con éxito para ${brigadista.nombreCompleto}.`,
+                mensaje: `Entrada registrada correctamente para ${brigadista.nombreCompleto}.`,
                 detalle: {
                     matricula: matLimpia,
                     nombreCompleto: brigadista.nombreCompleto,
                     fecha: fechaServidor,
                     horaEntrada: horaServidor,
                     estadoJornada: 'ABIERTA',
-                    distanciaMetros: validacionGeo.distanciaMetros
-                }
-            };
-        } else {
-            // Existe jornada abierta: corresponde SALIDA
-            // Comprobación de tiempo mínimo de jornada para evitar registros erróneos accidentales (mínimo 30 segundos)
-            const horasTranscurridas = calcularDiferenciaHoras(jornadaAbierta.horaEntrada, horaServidor);
-            
-            const salidaActualizada = await AsistenciaRepo.registrarSalida(
-                jornadaAbierta._id || jornadaAbierta.id,
-                {
-                    horaSalida: horaServidor,
-                    horasJornada: horasTranscurridas,
-                    ubicacionSalida: {
-                        latitud: parseFloat(latitud),
-                        longitud: parseFloat(longitud),
-                        distanciaMetros: validacionGeo.distanciaMetros
-                    }
-                }
-            );
-
-            // Acumular horas al brigadista
-            const brigadistaActualizado = await BrigadistaRepo.actualizarHoras(matLimpia, horasTranscurridas);
-
-            return {
-                exito: true,
-                tipoRegistro: 'SALIDA',
-                mensaje: `Salida registrada con éxito para ${brigadista.nombreCompleto}. Duración calculada: ${horasTranscurridas} horas.`,
-                detalle: {
-                    matricula: matLimpia,
-                    nombreCompleto: brigadista.nombreCompleto,
-                    fecha: fechaServidor,
-                    horaEntrada: jornadaAbierta.horaEntrada,
-                    horaSalida: horaServidor,
-                    horasJornada: horasTranscurridas,
-                    horasAcumuladasTotales: brigadistaActualizado ? brigadistaActualizado.horasAcumuladas : (brigadista.horasAcumuladas + horasTranscurridas),
-                    estadoJornada: 'COMPLETADA',
-                    distanciaMetros: validacionGeo.distanciaMetros
+                    distanciaMetros: validacionGeo.distanciaMetros,
+                    id: nuevaEntrada._id || nuevaEntrada.id
                 }
             };
         }
 
+        const instanteEntrada = jornadaAbierta.fechaHoraEntrada
+            ? new Date(jornadaAbierta.fechaHoraEntrada).getTime()
+            : null;
+        const duracionMs = Number.isFinite(instanteEntrada)
+            ? ahora.getTime() - instanteEntrada
+            : calcularDiferenciaHoras(jornadaAbierta.horaEntrada, horaServidor) * 60 * 60 * 1000;
+
+        if (duracionMs < DURACION_MINIMA_JORNADA_MS) {
+            return { exito: false, codigoError: 'SALIDA_DEMASIADO_PRONTO', mensaje: 'La salida no puede registrarse inmediatamente después de la entrada. Verifique que no se trate de un escaneo duplicado.' };
+        }
+
+        const horasTranscurridas = Math.round((duracionMs / 3600000) * 100) / 100;
+        const salidaActualizada = await AsistenciaRepo.registrarSalida(
+            jornadaAbierta._id || jornadaAbierta.id,
+            {
+                horaSalida: horaServidor,
+                fechaHoraSalida: ahora.toISOString(),
+                horasJornada: horasTranscurridas,
+                ubicacionSalida: {
+                    latitud: Number(latitud),
+                    longitud: Number(longitud),
+                    distanciaMetros: validacionGeo.distanciaMetros
+                }
+            }
+        );
+
+        if (!salidaActualizada) {
+            return { exito: false, codigoError: 'SOLICITUD_DUPLICADA', mensaje: 'La jornada ya fue cerrada por otra solicitud. Actualice la pantalla.' };
+        }
+
+        const horasAcumuladas = await AsistenciaRepo.calcularHorasCompletadas(matLimpia);
+        const brigadistaActualizado = await BrigadistaRepo.establecerHoras(matLimpia, horasAcumuladas);
+
+        return {
+            exito: true,
+            tipoRegistro: 'SALIDA',
+            mensaje: `Salida registrada correctamente para ${brigadista.nombreCompleto}. Duración: ${horasTranscurridas.toFixed(2)} horas.`,
+            detalle: {
+                matricula: matLimpia,
+                nombreCompleto: brigadista.nombreCompleto,
+                fecha: jornadaAbierta.fecha,
+                horaEntrada: jornadaAbierta.horaEntrada,
+                horaSalida: horaServidor,
+                horasJornada: horasTranscurridas,
+                horasAcumuladasTotales: brigadistaActualizado ? brigadistaActualizado.horasAcumuladas : horasAcumuladas,
+                estadoJornada: 'COMPLETADA',
+                distanciaMetros: validacionGeo.distanciaMetros
+            }
+        };
+    } catch (error) {
+        if (error && error.code === 11000) {
+            return { exito: false, codigoError: 'SOLICITUD_DUPLICADA', mensaje: 'Ya existe una jornada abierta para este brigadista.' };
+        }
+        throw error;
     } finally {
-        // Liberar candado tras una pequeña ventana para evitar rebotes de lectura
-        setTimeout(() => {
-            bloqueosConcurrencia.delete(matLimpia);
-        }, 1500);
+        bloqueosConcurrencia.delete(matLimpia);
     }
 }
 
 async function obtenerHistorialRegistros(limite = 50) {
-    return await AsistenciaRepo.obtenerHistorial(limite);
+    return AsistenciaRepo.obtenerHistorial(limite);
 }
 
-module.exports = {
-    obtenerEstadoActual,
-    procesarRegistroAsistencia,
-    obtenerHistorialRegistros
-};
+async function obtenerHistorialPorMatricula(matricula, limite = 100) {
+    if (!matricula) throw new Error('La sesión no tiene una matrícula asociada.');
+    return AsistenciaRepo.obtenerPorMatricula(matricula, limite);
+}
+
+module.exports = { obtenerEstadoActual, procesarRegistroAsistencia, obtenerHistorialRegistros, obtenerHistorialPorMatricula };

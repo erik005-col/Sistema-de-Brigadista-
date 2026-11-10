@@ -1,0 +1,104 @@
+/* SIGEB · Acceso institucional */
+.pantalla-login {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    background: #edf2f8;
+}
+.login-shell {
+    width: min(1120px, 100%);
+    min-height: min(700px, calc(100svh - 3rem));
+    display: grid;
+    grid-template-columns: 1.02fr .98fr;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 24px;
+    box-shadow: 0 28px 80px rgba(15, 35, 58, .14);
+}
+.login-panel-institucional {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 650px;
+    overflow: hidden;
+    padding: clamp(2rem, 5vw, 4rem);
+    color: #fff;
+    background: linear-gradient(145deg, #183b63 0%, #142b4a 54%, #0c1d33 100%);
+}
+.login-panel-institucional::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    opacity: .22;
+    background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+.login-marca { display: flex; align-items: center; gap: .9rem; }
+.login-escudo {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 14px;
+    color: #fff;
+    background: rgba(255,255,255,.12);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -.04em;
+}
+.marca-nombre, .marca-descripcion { display: block; }
+.marca-nombre { font-size: 1.08rem; font-weight: 800; letter-spacing: .09em; }
+.marca-descripcion { margin-top: .12rem; color: #c6d5e8; font-size: .76rem; }
+.login-mensaje { position: relative; z-index: 1; max-width: 440px; margin: 3rem 0; }
+.login-etiqueta, .login-bienvenida { color: #8fb9f4; font-size: .7rem; font-weight: 800; letter-spacing: .16em; }
+.login-mensaje h1 { max-width: 430px; margin: 1.1rem 0 1rem; color: #fff; font-size: clamp(2.2rem, 4vw, 3.55rem); line-height: 1.08; letter-spacing: -.045em; }
+.login-mensaje p { max-width: 390px; margin: 0; color: #c5d3e4; font-size: 1rem; line-height: 1.8; }
+.login-panel-pie { display: flex; align-items: center; gap: .65rem; color: #d4dfed; font-size: .8rem; }
+.login-punto-estado { width: 8px; height: 8px; border-radius: 50%; background: #55d6a1; box-shadow: 0 0 0 5px rgba(85,214,161,.13); }
+.login-decoracion { position: absolute; z-index: -1; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; pointer-events: none; }
+.login-decoracion-uno { width: 390px; height: 390px; right: -180px; bottom: -130px; }
+.login-decoracion-dos { width: 270px; height: 270px; right: -120px; bottom: -70px; }
+.login-form-panel { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(2rem, 5vw, 4.5rem) clamp(1.5rem, 5vw, 4rem) 1.5rem; }
+.login-form-contenido { width: 100%; max-width: 390px; margin: auto; }
+.login-form-marca-movil { display: none; }
+.login-form-panel h2 { margin: .55rem 0 .5rem; color: #142b4a; font-size: clamp(1.8rem, 3vw, 2.25rem); font-weight: 750; letter-spacing: -.04em; }
+.login-instruccion { margin: 0 0 2rem; color: #718096; font-size: .92rem; }
+.formulario-login .grupo-campo { margin-bottom: 1.35rem; }
+.etiqueta-login { display: block; margin-bottom: .55rem; color: #334155; font-size: .82rem; font-weight: 700; }
+.campo-con-icono { position: relative; display: flex; align-items: center; }
+.campo-con-icono > svg { position: absolute; left: 1rem; width: 19px; height: 19px; fill: none; stroke: #8292a8; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.input-login { width: 100%; min-height: 54px; padding: .85rem 1rem .85rem 3rem; border: 1px solid #dbe3ed; border-radius: 11px; outline: none; color: #172b45; background: #fbfcfe; font: inherit; font-size: .9rem; transition: border-color .18s ease, box-shadow .18s ease, background .18s ease; }
+.input-login::placeholder { color: #a0acba; }
+.input-login:focus { border-color: #3978cf; background: #fff; box-shadow: 0 0 0 4px rgba(57,120,207,.12); }
+.campo-password .input-login { padding-right: 5.2rem; }
+.btn-mostrar-password { position: absolute; right: .8rem; padding: .4rem; border: 0; color: #3269ae; background: transparent; font-size: .76rem; font-weight: 700; cursor: pointer; }
+.btn-mostrar-password:hover { color: #142b4a; }
+.btn-login-ingresar { display: flex; align-items: center; justify-content: center; gap: .8rem; width: 100%; min-height: 54px; margin-top: 1.8rem; padding: .9rem 1.2rem; border: 0; border-radius: 11px; color: #fff; background: #1d4f91; box-shadow: 0 8px 18px rgba(29,79,145,.2); font: inherit; font-size: .92rem; font-weight: 750; cursor: pointer; transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
+.btn-login-ingresar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn-login-ingresar:hover { transform: translateY(-1px); background: #173f76; box-shadow: 0 11px 22px rgba(29,79,145,.25); }
+.btn-login-ingresar:disabled { cursor: wait; opacity: .7; transform: none; }
+.login-separador { display: flex; align-items: center; gap: .8rem; margin: 2rem 0 .8rem; color: #9aa7b7; font-size: .63rem; font-weight: 800; letter-spacing: .13em; }
+.login-separador::before, .login-separador::after { height: 1px; flex: 1; content: ""; background: #e8edf3; }
+.login-ayuda { margin: 0; color: #8290a2; font-size: .76rem; line-height: 1.65; text-align: center; }
+.login-footer { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1.25rem; color: #94a0af; font-size: .68rem; }
+#alertaLogin:not(.d-none) { margin-bottom: 1.2rem; border-radius: 10px; font-size: .82rem; }
+@media (max-width: 760px) {
+    .pantalla-login { display: block; padding: 0; background: #fff; }
+    .login-shell { display: flex; flex-direction: column; min-height: 100svh; border: 0; border-radius: 0; box-shadow: none; }
+    .login-panel-institucional { display: none; }
+    .login-form-panel { flex: 1; padding: 2rem 1.4rem 1.25rem; }
+    .login-form-contenido { max-width: 430px; }
+    .login-form-marca-movil { display: flex; align-items: center; gap: .75rem; margin-bottom: 3rem; color: #142b4a; font-size: 1.05rem; font-weight: 850; letter-spacing: .08em; }
+    .login-form-marca-movil .login-escudo { width: 42px; height: 42px; flex-basis: 42px; color: #fff; background: #142b4a; border: 0; }
+    .login-footer { max-width: 430px; width: 100%; margin: 2rem auto 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
