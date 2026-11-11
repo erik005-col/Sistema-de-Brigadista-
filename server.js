@@ -6,7 +6,6 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const { sincronizarSemillasMongo } = require('./src/models/dataStore');
-const { requerirAutenticacion } = require('./src/middlewares/authMiddleware');
 const asistenciaRoutes = require('./src/routes/asistenciaRoutes');
 const qrRoutes = require('./src/routes/qrRoutes');
 const authRoutes = require('./src/routes/authRoutes');
@@ -27,17 +26,13 @@ app.use(express.json({ limit: '32kb' }));
 app.use(express.urlencoded({ extended: true, limit: '32kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// En producción, los módulos de asistencia y QR solo operan con MongoDB disponible.
-function requiereMongoEnProduccion() {
-    return process.env.NODE_ENV === 'production' || process.env.SIGEB_REQUIRE_MONGO === 'true' || process.env.RENDER === 'true';
-}
-
+// En modo demostración/vista previa no bloqueamos las rutas API si falta Mongo
 function exigirBaseDeDatosPersistente(req, res, next) {
-    if (requiereMongoEnProduccion() && mongoose.connection.readyState !== 1) {
+    if (process.env.SIGEB_REQUIRE_MONGO === 'true' && mongoose.connection.readyState !== 1) {
         return res.status(503).json({
             exito: false,
             codigoError: 'BASE_DATOS_NO_DISPONIBLE',
-            mensaje: 'El servicio de registros no está disponible temporalmente. Intente más tarde.'
+            mensaje: 'El servicio de registros no está disponible temporalmente.'
         });
     }
     next();
@@ -48,39 +43,33 @@ app.use('/api/asistencia', exigirBaseDeDatosPersistente, asistenciaRoutes);
 app.use('/api/qr', exigirBaseDeDatosPersistente, qrRoutes);
 
 app.get('/health', (req, res) => {
-    const baseDatos = mongoose.connection.readyState === 1;
-    const produccion = requiereMongoEnProduccion();
-    const disponible = !produccion || baseDatos;
-    return res.status(disponible ? 200 : 503).json({
-        servicio: 'SIGEB',
-        estado: disponible ? 'disponible' : 'degradado',
-        baseDatos: baseDatos ? 'conectada' : 'desconectada'
-    });
+    return res.status(200).json({ servicio: 'SIGEB', estado: 'modo_demostracion' });
 });
 
-app.get('/', requerirAutenticacion(), (req, res) => {
-    return res.redirect(req.usuario.rol === 'ASESORA' ? '/historial' : '/asistencia');
-});
+// --- RUTAS PÚBLICAS SIN AUTENTICACIÓN (PARA MOSTRAR EL AVANCE) ---
+
+app.get('/', (req, res) => res.redirect('/asistencia'));
 
 app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'views', 'login.html')));
 
-app.get('/asistencia', requerirAutenticacion(['BRIGADISTA']), (req, res) => {
+app.get('/asistencia', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'asistencia.html'));
 });
 
-// El panel general aún no forma parte de los archivos entregados; se usa el historial administrativo disponible.
-app.get('/panel-asesora', requerirAutenticacion(['ASESORA']), (req, res) => res.redirect('/historial'));
-
-app.get('/configuracion-qr', requerirAutenticacion(['ASESORA']), (req, res) => {
+app.get('/configuracion-qr', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'configurar_qr.html'));
 });
 
-app.get('/historial', requerirAutenticacion(['ASESORA']), (req, res) => {
+app.get('/historial', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'historial.html'));
 });
 
-app.get('/mi-historial', requerirAutenticacion(['BRIGADISTA']), (req, res) => {
+app.get('/mi-historial', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'historial.html'));
+});
+
+app.get('/escaner', (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'escaner_qr.html'));
 });
 
 // Middleware de manejo de errores 404
@@ -95,15 +84,10 @@ async function iniciarServidor() {
             console.log('Conexión establecida con MongoDB.');
             await sincronizarSemillasMongo();
         } catch (error) {
-            console.error('No fue posible conectar con MongoDB:', error.message);
-            if (requiereMongoEnProduccion()) {
-                console.error('SIGEB iniciará en modo restringido: los módulos de asistencia y QR responderán con HTTP 503.');
-            }
+            console.warn('MongoDB no disponible, continuando en modo lectura/demostración local.');
         }
-    } else if (requiereMongoEnProduccion()) {
-        console.error('MONGO_URI no está configurada. Los registros quedarán deshabilitados en producción.');
     } else {
-        console.warn('Modo local: se utilizará el almacenamiento JSON existente.');
+        console.warn('Modo demostración: utilizando datos estáticos JSON locales.');
     }
 
     app.listen(PORT, () => console.log(`Servidor SIGEB activo en el puerto ${PORT}`));
