@@ -15,16 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
             togglePassword.setAttribute('aria-pressed', String(mostrar));
         });
     }
-
-    const olvide = document.getElementById('lnkOlvidePassword');
-    if (olvide) {
-        olvide.addEventListener('click', (e) => {
-            e.preventDefault();
-            const alerta = document.getElementById('alertaLogin');
-            alerta.className = 'alert alert-info py-2 small text-center mb-3';
-            alerta.textContent = 'Para restablecer tu contraseña, comunícate con la asesora de servicio social.';
-        });
-    }
 });
 
 async function procesarLogin(e) {

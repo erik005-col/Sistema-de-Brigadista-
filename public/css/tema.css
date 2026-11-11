@@ -76,3 +76,57 @@ body { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; back
 .recibo-marcaje-oficial { border-radius: 12px; }
 
 @media (max-width: 991.98px) { .sidebar.abierta { box-shadow: 0 0 30px rgba(0,0,0,.45); } }
+
+/* ===== Pantalla del brigadista: escáner (según diseño aprobado) ===== */
+.perfil-brigadista-card { display: none; } /* los datos ya aparecen en la barra lateral */
+.tarjeta-escaner { padding: 1.1rem; }
+.escaner-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: .9rem; }
+.escaner-titulo { display: flex; align-items: flex-start; gap: .55rem; min-width: 0; }
+.escaner-titulo h3 { margin: 0; font-size: .85rem; font-weight: 800; color: var(--sigeb-primary); line-height: 1.25; }
+.escaner-punto { width: 7px; height: 7px; margin-top: .35rem; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.16); flex: 0 0 7px; }
+.escaner-estado { display: flex; align-items: center; gap: .3rem; margin: .15rem 0 0; color: #059669; font-size: .7rem; font-weight: 600; }
+.escaner-estado svg { width: 13px; height: 13px; stroke-width: 2; flex: 0 0 13px; }
+.btn-pildora { display: inline-flex; align-items: center; gap: .35rem; flex: 0 0 auto; padding: .3rem .65rem; border: 1px solid var(--sigeb-card-border); border-radius: 99px; background: #fff; color: #1d4f91; font: inherit; font-size: .68rem; font-weight: 700; cursor: pointer; }
+.btn-pildora svg { width: 13px; height: 13px; stroke-width: 2; }
+.btn-pildora:hover { background: #f3f7fd; }
+.tarjeta-escaner .contenedor-visor-camara { min-height: 260px; border-radius: 12px; justify-content: center; }
+.reticula-escaner { display: grid; place-items: center; border: 1px solid rgba(255,255,255,.06); }
+.reticula-icono { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.06); color: #6f86a8; }
+.reticula-icono svg { width: 18px; height: 18px; stroke-width: 1.6; }
+.visor-leyenda { position: absolute; z-index: 11; left: 50%; bottom: 14px; transform: translateX(-50%); padding: .22rem .65rem; border-radius: 99px; background: rgba(5,13,26,.78); color: #e6edf7; font-size: .66rem; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.escaner-pie { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .85rem; padding: .6rem .75rem; border: 1px solid var(--sigeb-card-border); border-radius: 10px; background: #f8fafc; }
+.escaner-ayuda { display: flex; align-items: center; gap: .5rem; color: #5b6c84; font-size: .72rem; }
+.escaner-ayuda svg { width: 15px; height: 15px; flex: 0 0 15px; color: var(--sigeb-accent); stroke-width: 2; }
+.enlace-reiniciar { border: 0; background: transparent; color: #1d4f91; font: inherit; font-size: .7rem; font-weight: 700; cursor: pointer; }
+.enlace-reiniciar:hover { text-decoration: underline; }
+#contenedorResultado:not(:empty) { margin-top: .85rem; }
+
+/* ===== Elementos compartidos de la barra lateral ===== */
+[hidden] { display: none !important; }
+.chip-uas { display: inline-block; margin-left: .3rem; padding: .05rem .35rem; border-radius: 5px; background: rgba(255,255,255,.12); color: #c9d8ee; font-size: .55rem; font-weight: 800; letter-spacing: .06em; vertical-align: middle; }
+.sidebar-logout { display: flex; align-items: center; justify-content: center; gap: .45rem; margin: 0 .75rem 1rem; padding: .4rem; border-radius: 8px; color: #9db0cb; font-size: .72rem; font-weight: 600; text-decoration: none; }
+.sidebar-logout svg { width: 15px; height: 15px; stroke-width: 2; }
+.sidebar-logout:hover { color: #fff; background: rgba(255,255,255,.06); }
+.sidebar-user { margin-bottom: .25rem; }
+
+/* ===== Portal de la asesora (diseño "Auditoría de registros") ===== */
+.portal-asesora { background: #fafaff; }
+.portal-asesora .sidebar { background: #001533; border-right: 0; }
+.portal-asesora .sidebar-brand { padding: 1.3rem 1.1rem 1rem; }
+.portal-asesora .brand-badge { width: 32px; height: 32px; background: rgba(255,255,255,.9); color: #001533; border: 0; font-size: .85rem; }
+.portal-asesora .sidebar-nav-link { color: #b9c6db; }
+.portal-asesora .sidebar-nav-link svg { opacity: .9; }
+.portal-asesora .sidebar-nav-link.active { background: #eef2ff; color: #0b1a30; border: 0; box-shadow: none; font-weight: 700; }
+.portal-asesora .sidebar-nav-link.active svg { color: #0b1a30; }
+.portal-asesora .sidebar-user { background: #0a2243; border-color: transparent; }
+.portal-asesora .sidebar-logout { justify-content: flex-start; width: 36px; height: 36px; margin: 0 0 1rem .9rem; padding: 0; }
+.portal-asesora .sidebar-logout span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.portal-asesora .sidebar-logout svg { margin-left: .55rem; }
+.portal-asesora .topbar { background: transparent; backdrop-filter: none; border-bottom: 1px solid #e6e8f0; }
+.portal-asesora .topbar-title { font-size: 1.05rem; }
+.portal-asesora .topbar-subtitle { display: none; }
+.portal-asesora .footer-sistema { border-top-color: #e6e8f0; }
+.tabla-auditoria td.text-muted { padding: 3rem 1rem !important; font-size: .85rem; }
+
+/* Etiqueta "UAS" junto al nombre (evita heredar el estilo de bloque de .brand-text span) */
+.brand-text h1 .chip-uas { display: inline-block; margin-left: .35rem; padding: .05rem .4rem; border-radius: 5px; background: rgba(255,255,255,.12); color: #c9d8ee; font-size: .55rem; font-weight: 800; letter-spacing: .06em; text-transform: none; vertical-align: middle; }

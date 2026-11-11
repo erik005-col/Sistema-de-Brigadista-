@@ -139,6 +139,7 @@ async function actualizarEstadoJornadaServidor() {
         const bannerAccion = document.getElementById('bannerProximoMarcaje');
         const tituloAccion = document.getElementById('lblTituloAccion');
         const detalleAccion = document.getElementById('lblDetalleAccion');
+        if (!badgeEstado || !bannerAccion || !tituloAccion || !detalleAccion) return true;
 
         if (datos.estadoJornada === 'JORNADA_EN_CURSO') {
             badgeEstado.className = 'badge-jornada-estado estado-en-curso';
@@ -220,14 +221,14 @@ function inicializarCamara() {
         configuracion,
         alDetectarQR
     ).then(() => {
-        if (textoEstado) textoEstado.textContent = 'Cámara activa · Enfoque el código QR oficial';
+        if (textoEstado) textoEstado.textContent = 'Cámara activa y lista';
     }).catch(() => {
         html5QrScanner.start(
             { facingMode: camaraTrasera ? 'user' : 'environment' },
             configuracion,
             alDetectarQR
         ).then(() => {
-            if (textoEstado) textoEstado.textContent = 'Cámara activa (Lente secundario)';
+            if (textoEstado) textoEstado.textContent = 'Cámara activa y lista';
         }).catch(() => {
             if (textoEstado) textoEstado.textContent = 'Cámara no accesible. Verifique permisos HTTPS.';
         });
@@ -371,6 +372,6 @@ function desbloquearCamara(ms) {
     setTimeout(() => {
         escaneoBloqueado = false;
         const textoEstado = document.getElementById('textoEstadoCamara');
-        if (textoEstado) textoEstado.textContent = 'Cámara lista · Alinee el código QR oficial';
+        if (textoEstado) textoEstado.textContent = 'Cámara activa y lista';
     }, ms);
 }

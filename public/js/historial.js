@@ -30,12 +30,19 @@ async function cargarPerfil() {
         endpointHistorial = esAsesora ? '/api/asistencia/historial' : '/api/asistencia/mi-historial';
         const titulo = document.getElementById('tituloHistorial');
         if (titulo) titulo.textContent = esAsesora ? 'Auditoría de registros' : 'Mi historial de asistencia';
-        if (esBrigadista) {
-            const navQr = document.getElementById('navConfiguracionQR');
-            const navAdmin = document.getElementById('navHistorialAdmin');
-            if (navQr) navQr.hidden = true;
-            if (navAdmin) navAdmin.hidden = true;
-        }
+        document.body.classList.add(esAsesora ? 'portal-asesora' : 'portal-brigadista');
+        const visibles = esAsesora
+            ? ['tituloNavAsesora', 'navConfiguracionQR', 'navHistorialAdmin']
+            : ['tituloNavBrigadista', 'navAsistencia', 'navMisRegistros'];
+        visibles.forEach(id => { const el = document.getElementById(id); if (el) el.hidden = false; });
+        const activo = document.querySelector(esAsesora ? '#navHistorialAdmin a' : '#navMisRegistros a');
+        if (activo) activo.classList.add('active');
+        const marca = document.getElementById('subtituloMarca');
+        if (marca) marca.textContent = esAsesora ? 'Servicio Social UAS' : 'Portal del Brigadista';
+        const filtro = document.getElementById('inputFiltro');
+        if (filtro) filtro.hidden = !esAsesora;
+        const btnEscaner = document.getElementById('btnIrEscaner');
+        if (btnEscaner) btnEscaner.hidden = esAsesora;
         const nombre = document.getElementById('nombreUsuario');
         const rol = document.getElementById('rolUsuario');
         const avatar = document.getElementById('avatarUsuario');
