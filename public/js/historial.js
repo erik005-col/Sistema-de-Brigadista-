@@ -43,6 +43,8 @@ async function cargarPerfil() {
         if (filtro) filtro.hidden = !esAsesora;
         const btnEscaner = document.getElementById('btnIrEscaner');
         if (btnEscaner) btnEscaner.hidden = esAsesora;
+        const btnAltas = document.getElementById('btnAltasUsuarios');
+        if (btnAltas) btnAltas.hidden = !esAsesora;
         const nombre = document.getElementById('nombreUsuario');
         const rol = document.getElementById('rolUsuario');
         const avatar = document.getElementById('avatarUsuario');

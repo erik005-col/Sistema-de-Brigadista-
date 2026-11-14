@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { generarToken, extraerTokenDeRequest, eliminarSesion } = require('../middlewares/authMiddleware');
 const { verifyPassword } = require('../utils/passwordUtils');
+const { UsuarioRepo } = require('../models/dataStore');
 
 const USUARIOS_FILE = process.env.SIGEB_USERS_FILE || path.join(__dirname, '../../data/usuarios.json');
 
@@ -23,12 +24,7 @@ exports.login = async (req, res) => {
             return res.status(400).json({ exito: false, mensaje: 'Ingrese su usuario y contraseña.' });
         }
 
-        const lista = leerUsuarios();
-        const usuario = lista.find(item =>
-            (String(item.identificador || '').toLowerCase() === identificador ||
-             String(item.matricula || '').toLowerCase() === identificador ||
-             String(item.correo || '').toLowerCase() === identificador)
-        );
+        const usuario = await UsuarioRepo.buscarPorIdentificador(identificador);
 
         if (!usuario || !(await verifyPassword(password, usuario.password))) {
             return res.status(401).json({ exito: false, mensaje: 'Credenciales inválidas. Verifique sus datos e intente nuevamente.' });
@@ -48,7 +44,7 @@ exports.login = async (req, res) => {
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
             path: '/',
-            maxAge: 24 * 60 * 60 * 1000
+            maxAge: 30 * 24 * 60 * 60 * 1000
         });
 
         return res.status(200).json({

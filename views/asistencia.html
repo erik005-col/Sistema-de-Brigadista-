@@ -66,12 +66,22 @@
                         <span class="topbar-subtitle">Universidad Autónoma de Sinaloa · Ejido Ricardo Flores Magón</span>
                     </div>
                 </div>
+                <div class="topbar-right asistencia-reloj"><span>Hora de Sinaloa</span><strong id="relojServidor">--:--:--</strong></div>
             </header>
 
             <!-- Contenido Principal -->
             <main class="container-fluid px-3 px-md-4 py-4">
 
                 <!-- Ficha Auténtica del Brigadista Autenticado (Sin selector manual) -->
+                <section class="panel-bienvenida" aria-labelledby="tituloBienvenida">
+                    <div>
+                        <p class="panel-kicker">TU SERVICIO SOCIAL · <span id="lblFechaActual">Cargando fecha…</span></p>
+                        <h1 id="tituloBienvenida">Bienvenido, <span id="bienvenidaNombre">brigadista</span></h1>
+                        <p>Consulta tu jornada y registra tu asistencia desde un solo lugar.</p>
+                    </div>
+                    <a href="/mi-historial" class="btn-historial-rapido">Ver mis horas y registros <span aria-hidden="true">→</span></a>
+                </section>
+
                 <section class="perfil-brigadista-card">
                     <div class="brigadista-datos">
                         <div class="brigadista-avatar" id="avatarPrincipal">EO</div>
@@ -97,7 +107,7 @@
                 <div class="row g-4">
 
                     <!-- Columna 1: Escáner de Credencial y Estación -->
-                    <div class="col-12 col-lg-6">
+                    <div class="col-12 col-lg-7">
                         <div class="tarjeta-sigeb h-100 tarjeta-escaner">
                             <div class="escaner-cabecera">
                                 <div class="escaner-titulo">
@@ -132,6 +142,8 @@
                                 <span class="visor-leyenda">Alinee el código QR de la estación</span>
                             </div>
 
+                            <div id="estadoUbicacion" class="estado-ubicacion estado-ubicacion-espera" role="status" aria-live="polite">Obteniendo ubicación...</div>
+
                             <div class="escaner-pie">
                                 <div class="escaner-ayuda">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
@@ -143,6 +155,26 @@
                             <!-- Contenedor dinámico de confirmación / error -->
                             <div id="contenedorResultado"></div>
                         </div>
+                    </div>
+
+                    <div class="col-12 col-lg-5">
+                        <section class="tarjeta-sigeb tarjeta-resumen-jornada" aria-labelledby="tituloResumenJornada">
+                            <div class="resumen-encabezado">
+                                <div><p class="panel-kicker">RESUMEN DE HOY</p><h2 id="tituloResumenJornada">Tu jornada</h2></div>
+                                <span id="badgeEstadoJornada" class="badge-jornada-estado estado-sin-jornada">Consultando…</span>
+                            </div>
+                            <div id="bannerProximoMarcaje" class="banner-accion-actual banner-entrada-pendiente">
+                                <h3 id="lblTituloAccion" class="banner-titulo-accion">Preparando tu registro</h3>
+                                <p id="lblDetalleAccion" class="banner-instruccion-accion">En un momento verás aquí el siguiente paso.</p>
+                            </div>
+                            <div class="caja-progreso-horas">
+                                <div class="progreso-encabezado"><span>Avance del servicio</span><strong id="lblPorcentajeHoras">0%</strong></div>
+                                <div class="barra-progreso-sigeb" role="progressbar" aria-label="Avance de horas de servicio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="barraRellenoHoras" class="barra-relleno-sigeb barra-relleno-inicial"></div></div>
+                                <div class="resumen-horas"><span id="lblProgresoHorasTexto">0 / 480 horas</span><span><strong id="lblHorasRestantes">480 horas</strong> restantes</span></div>
+                            </div>
+                            <div class="nota-privacidad"><span class="nota-icono" aria-hidden="true">⌖</span><p>Tu ubicación se consulta al registrar y se usa para validar que estés en el punto autorizado.</p></div>
+                            <a class="enlace-historial-jornada" href="/mi-historial">Consultar historial completo <span aria-hidden="true">→</span></a>
+                        </section>
                     </div>
 
                 </div>

@@ -1,3 +1,8 @@
+// Límites de configuración y de calidad de la lectura GPS
+const RADIO_MINIMO_METROS = 20;
+const RADIO_MAXIMO_METROS = 2000;
+const PRECISION_MAXIMA_METROS = 150;
+
 const COORDENADAS_EJIDO = {
     latitud: 25.7904,
     longitud: -108.9958,
@@ -43,4 +48,12 @@ function validarUbicacion(latitud, longitud, refLat = COORDENADAS_EJIDO.latitud,
     };
 }
 
-module.exports = { COORDENADAS_EJIDO, calcularDistanciaHaversine, validarUbicacion };
+module.exports = {
+    COORDENADAS_EJIDO,
+    RADIO_MINIMO_METROS,
+    RADIO_MAXIMO_METROS,
+    PRECISION_MAXIMA_METROS,
+    coordenadaValida,
+    calcularDistanciaHaversine,
+    validarUbicacion
+};

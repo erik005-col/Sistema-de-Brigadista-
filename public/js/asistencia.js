@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     configurarCierreSesion();
     const puedeRegistrar = await cargarDatosBrigadistaAutenticado();
     if (puedeRegistrar) {
+        iniciarVigilanciaUbicacion();
         inicializarCamara();
         configurarControlesCamara();
     } else {
@@ -80,6 +81,8 @@ async function cargarDatosBrigadistaAutenticado() {
         }
         const datos = await respuesta.json();
         const usuario = datos.usuario;
+        const bienvenida = document.getElementById('bienvenidaNombre');
+        if (bienvenida) bienvenida.textContent = usuario.nombreCompleto.trim().split(/\s+/)[0];
 
         if (usuario.rol !== 'BRIGADISTA') {
             window.location.href = '/panel-asesora';
@@ -183,6 +186,8 @@ function actualizarProgresoHoras(acumuladas, requeridas) {
     if (barra) barra.style.width = `${porcentaje}%`;
     if (lblPorc) lblPorc.textContent = `${porcentaje}%`;
     if (lblRest) lblRest.textContent = `${restantes} horas`;
+    const barraContenedora = document.querySelector('.tarjeta-resumen-jornada [role="progressbar"]');
+    if (barraContenedora) barraContenedora.setAttribute('aria-valuenow', String(porcentaje));
 }
 
 // Configuración de la Cámara
@@ -235,53 +240,130 @@ function inicializarCamara() {
     });
 }
 
+// ==========================================================================
+// Ubicación mediante el navegador (Geolocation API) - Actividad 3.3
+// ==========================================================================
+const PRECISION_MAXIMA_METROS = 150;   // Debe coincidir con el valor del servidor
+const EDAD_MAXIMA_LECTURA_MS = 20000;  // Una lectura más vieja se vuelve a solicitar
+let ultimaPosicion = null;
+let idVigilanciaGps = null;
+
+function mensajeErrorUbicacion(codigo) {
+    const mensajes = {
+        1: 'Permiso de ubicación denegado. Es obligatorio permitirlo para registrar su asistencia.',
+        2: 'Ubicación no disponible. Active la ubicación precisa (GPS) en su teléfono.',
+        3: 'Tiempo de espera agotado al obtener la ubicación. Intente de nuevo en un lugar abierto.'
+    };
+    return mensajes[codigo] || 'No fue posible obtener la ubicación del dispositivo.';
+}
+
+function verificarSoporteUbicacion() {
+    if (!window.isSecureContext) {
+        return 'La ubicación solo funciona con una conexión segura (HTTPS). Abra SIGEB desde la dirección oficial.';
+    }
+    if (!('geolocation' in navigator)) {
+        return 'El navegador no soporta geolocalización.';
+    }
+    return null;
+}
+
+function actualizarIndicadorUbicacion(texto, nivel) {
+    const el = document.getElementById('estadoUbicacion');
+    if (!el) return;
+    el.textContent = texto;
+    el.className = `estado-ubicacion estado-ubicacion-${nivel}`;
+}
+
+function guardarPosicion(pos) {
+    ultimaPosicion = {
+        latitud: pos.coords.latitude,
+        longitud: pos.coords.longitude,
+        precision: Math.round(pos.coords.accuracy),
+        instante: Date.now()
+    };
+    if (ultimaPosicion.precision <= PRECISION_MAXIMA_METROS) {
+        actualizarIndicadorUbicacion(`Ubicación lista (±${ultimaPosicion.precision} m)`, 'ok');
+    } else {
+        actualizarIndicadorUbicacion(`Ubicación poco precisa (±${ultimaPosicion.precision} m)`, 'aviso');
+    }
+}
+
+// Mantiene una lectura reciente para que el registro sea rápido al escanear el QR.
+// El permiso se solicita al abrir la pantalla y no a la mitad del escaneo.
+function iniciarVigilanciaUbicacion() {
+    const problema = verificarSoporteUbicacion();
+    if (problema) {
+        actualizarIndicadorUbicacion(problema, 'error');
+        return;
+    }
+    actualizarIndicadorUbicacion('Obteniendo ubicación...', 'espera');
+    idVigilanciaGps = navigator.geolocation.watchPosition(
+        guardarPosicion,
+        (err) => actualizarIndicadorUbicacion(mensajeErrorUbicacion(err.code), 'error'),
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    );
+}
+
+// Devuelve una lectura reciente o solicita una nueva si no la hay.
+function obtenerUbicacionNavegador() {
+    return new Promise((resolve, reject) => {
+        const problema = verificarSoporteUbicacion();
+        if (problema) return reject({ mensaje: problema });
+
+        if (ultimaPosicion && (Date.now() - ultimaPosicion.instante) <= EDAD_MAXIMA_LECTURA_MS) {
+            return resolve(ultimaPosicion);
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => { guardarPosicion(pos); resolve(ultimaPosicion); },
+            (err) => reject({ mensaje: mensajeErrorUbicacion(err.code) }),
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+    });
+}
+
 // Detección de Código QR
 function alDetectarQR(codigoQRLeido) {
     if (escaneoBloqueado) return;
     escaneoBloqueado = true;
 
+    try {
+        const enlace = new URL(codigoQRLeido);
+        if (enlace.searchParams.has('qr')) codigoQRLeido = enlace.searchParams.get('qr');
+    } catch {}
+
     const textoEstado = document.getElementById('textoEstadoCamara');
-    if (textoEstado) textoEstado.textContent = 'Código detectado. Verificando satélites GPS...';
+    if (textoEstado) textoEstado.textContent = 'Código detectado. Verificando ubicación...';
 
     const contRes = document.getElementById('contenedorResultado');
     if (contRes) {
         contRes.innerHTML = `
             <div class="recibo-marcaje-oficial recibo-exitoso">
                 <div class="recibo-titulo">Validando marcaje institucional...</div>
-                <div class="small">Verificando Código QR de estación y señal de satélites GPS.</div>
+                <div class="small">Verificando el código QR de la estación y la ubicación del dispositivo.</div>
             </div>
         `;
     }
 
-    if (!('geolocation' in navigator)) {
-        mostrarResultadoUI({
-            exito: false,
-            mensaje: 'El navegador no soporta geolocalización GPS obligatoria.'
-        });
-        desbloquearCamara(3000);
-        return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-        (posicion) => {
-            enviarMarcajeServidor(codigoQRLeido, posicion.coords.latitude, posicion.coords.longitude);
-        },
-        (errorGps) => {
-            let mensaje = 'Permiso de ubicación denegado. Es obligatorio permitir la ubicación para validar la presencia en el Ejido.';
-            if (errorGps.code === errorGps.POSITION_UNAVAILABLE) {
-                mensaje = 'Señal GPS no disponible. Asegúrese de activar la ubicación precisa en su teléfono.';
-            } else if (errorGps.code === errorGps.TIMEOUT) {
-                mensaje = 'Tiempo de espera agotado al consultar satélites GPS.';
+    obtenerUbicacionNavegador()
+        .then(({ latitud, longitud, precision }) => {
+            if (precision > PRECISION_MAXIMA_METROS) {
+                mostrarResultadoUI({
+                    exito: false,
+                    mensaje: `Ubicación poco precisa (±${precision} m; máximo ${PRECISION_MAXIMA_METROS} m). Salga a un lugar abierto, espere unos segundos e intente de nuevo.`
+                });
+                desbloquearCamara(4000);
+                return;
             }
-            mostrarResultadoUI({ exito: false, mensaje });
+            enviarMarcajeServidor(codigoQRLeido, latitud, longitud, precision);
+        })
+        .catch((error) => {
+            mostrarResultadoUI({ exito: false, mensaje: error.mensaje });
             desbloquearCamara(4000);
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
+        });
 }
 
 // Envío al Servidor
-async function enviarMarcajeServidor(codigoQr, latitud, longitud) {
+async function enviarMarcajeServidor(codigoQr, latitud, longitud, precision) {
     try {
         const respuesta = await fetch('/api/asistencia/registro', {
             method: 'POST',
@@ -289,7 +371,8 @@ async function enviarMarcajeServidor(codigoQr, latitud, longitud) {
             body: JSON.stringify({
                 codigoQr: codigoQr,
                 latitud: latitud,
-                longitud: longitud
+                longitud: longitud,
+                precision: precision
             })
         });
 

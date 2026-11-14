@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Altas de brigadistas | SIGEB</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/global.css" rel="stylesheet">
+    <link href="/css/historial.css" rel="stylesheet">
+    <link href="/css/tema.css" rel="stylesheet">
+    <style>
+        .panel-bienvenida{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;margin-bottom:1.35rem;padding:1.35rem 1.5rem;border:1px solid #dfe7f2;border-radius:16px;background:linear-gradient(110deg,#fff 0%,#f4f8ff 100%)}.panel-bienvenida h1{margin:.2rem 0 .3rem;color:var(--sigeb-primary);font-size:1.6rem;font-weight:800}.panel-bienvenida p:not(.panel-kicker){margin:0;color:var(--sigeb-text-muted);font-size:.84rem}.panel-kicker{margin:0;color:#61728b;font-size:.65rem;font-weight:800;letter-spacing:.09em}.alta-layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.5fr);gap:1.25rem;align-items:start}.alta-card{padding:1.35rem;border:1px solid var(--sigeb-card-border);border-radius:14px;background:#fff;box-shadow:var(--sigeb-shadow)}.alta-card h2{font-size:1rem;font-weight:800;color:var(--sigeb-primary)}.alta-intro{color:var(--sigeb-text-muted);font-size:.8rem}.alta-status{min-height:1.5rem;font-size:.8rem;font-weight:650}.tabla-usuarios th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#64748b;background:#f5f7fb}.tabla-usuarios td{font-size:.82rem;vertical-align:middle}.badge-activo{padding:.3rem .55rem;border-radius:30px;background:#e7f7ed;color:#166534;font-size:.7rem;font-weight:750}.usuario-ayuda{padding:.8rem;border-radius:10px;background:#f4f7fb;color:#52647e;font-size:.75rem;line-height:1.5}.usuario-ayuda strong{color:#183658}@media(max-width:991.98px){.alta-layout{grid-template-columns:1fr}}
+    </style>
+</head>
+<body class="portal-asesora">
+<div class="app-layout">
+    <aside class="sidebar" id="sidebarMenu">
+        <div class="sidebar-brand"><div class="brand-badge">S</div><div class="brand-text"><h1>SIGEB</h1><span>Gestión institucional</span></div></div>
+        <ul class="sidebar-nav">
+            <li class="nav-section-title">Módulos de Gestión</li>
+            <li><a href="/configuracion-qr" class="sidebar-nav-link"><span>Punto de Control (QR)</span></a></li>
+            <li><a href="/historial" class="sidebar-nav-link"><span>Auditoría de Registros</span></a></li>
+            <li><a href="/usuarios" class="sidebar-nav-link active" aria-current="page"><span>Altas de Brigadistas</span></a></li>
+        </ul>
+        <div class="sidebar-user"><div class="user-avatar-initials" id="avatarUsuario">--</div><div class="user-info-text"><p class="user-name" id="nombreUsuario">Asesora</p><p class="user-role">Administración</p></div></div>
+        <a href="#" id="btnCerrarSesionSidebar" class="sidebar-logout"><span>Cerrar sesión</span></a>
+    </aside>
+    <div class="main-wrapper">
+        <header class="topbar"><div class="topbar-left"><button type="button" class="btn-sidebar-toggle" id="btnToggleSidebar" aria-label="Abrir menú">☰</button><div><h2 class="topbar-title">Altas de brigadistas</h2><span class="topbar-subtitle">Cuentas de acceso al registro de asistencia</span></div></div></header>
+        <main class="container-fluid px-3 px-md-4 py-4">
+            <section class="panel-bienvenida mb-4"><div><p class="panel-kicker">GESTIÓN DE CUENTAS</p><h1>Agregar brigadistas</h1><p>Crea una cuenta personal para que cada brigadista pueda iniciar sesión y registrar su asistencia.</p></div></section>
+            <div class="alta-layout">
+                <section class="alta-card" aria-labelledby="tituloFormularioAlta">
+                    <h2 id="tituloFormularioAlta">Nueva cuenta</h2>
+                    <p class="alta-intro">La matrícula será el usuario de acceso. La contraseña debe tener al menos 10 caracteres.</p>
+                    <form id="formAltaBrigadista" autocomplete="off">
+                        <div class="mb-3"><label for="nombreCompleto" class="form-label small fw-bold">Nombre completo</label><input id="nombreCompleto" name="nombreCompleto" class="form-control" maxlength="150" required></div>
+                        <div class="mb-3"><label for="matricula" class="form-label small fw-bold">Matrícula</label><input id="matricula" name="matricula" class="form-control" maxlength="30" autocomplete="off" required><div class="form-text">Se usará para iniciar sesión.</div></div>
+                        <div class="mb-3"><label for="carrera" class="form-label small fw-bold">Carrera <span class="text-muted fw-normal">(opcional)</span></label><input id="carrera" name="carrera" class="form-control" maxlength="160"></div>
+                        <div class="mb-3"><label for="password" class="form-label small fw-bold">Contraseña inicial</label><input id="password" name="password" type="password" class="form-control" minlength="10" maxlength="200" autocomplete="new-password" required></div>
+                        <div id="mensajeAlta" class="alta-status" role="status" aria-live="polite"></div>
+                        <button id="btnCrearUsuario" type="submit" class="btn-sigeb-primario w-100">Crear cuenta</button>
+                    </form>
+                    <div class="usuario-ayuda mt-3">Entrega la contraseña inicial directamente al brigadista. La contraseña se almacena cifrada y no aparece en la lista.</div>
+                </section>
+                <section class="alta-card" aria-labelledby="tituloListaUsuarios">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3"><div><h2 id="tituloListaUsuarios" class="mb-1">Cuentas registradas</h2><p class="alta-intro mb-0">Solo se muestran datos de acceso y estado de la cuenta.</p></div><button id="btnActualizarUsuarios" class="btn btn-sm btn-sigeb-secundario" type="button">Actualizar</button></div>
+                    <div id="estadoListaUsuarios" class="alta-status text-muted" role="status" aria-live="polite">Cargando cuentas…</div>
+                    <div class="table-responsive"><table class="table table-hover tabla-usuarios mb-0"><thead><tr><th>Brigadista</th><th>Matrícula / usuario</th><th>Estado</th></tr></thead><tbody id="listaUsuarios"></tbody></table></div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+<script src="/js/sesion.js"></script>
+<script src="/js/usuarios.js"></script>
+</body>
+</html>

@@ -9,6 +9,8 @@ const { sincronizarSemillasMongo } = require('./src/models/dataStore');
 const asistenciaRoutes = require('./src/routes/asistenciaRoutes');
 const qrRoutes = require('./src/routes/qrRoutes');
 const authRoutes = require('./src/routes/authRoutes');
+const usuariosRoutes = require('./src/routes/usuariosRoutes');
+const { requerirAutenticacion } = require('./src/middlewares/authMiddleware');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -39,11 +41,19 @@ function exigirBaseDeDatosPersistente(req, res, next) {
 }
 
 app.use('/api/auth', authRoutes);
+app.use('/api/usuarios', exigirBaseDeDatosPersistente, usuariosRoutes);
 app.use('/api/asistencia', exigirBaseDeDatosPersistente, asistenciaRoutes);
 app.use('/api/qr', exigirBaseDeDatosPersistente, qrRoutes);
 
 app.get('/health', (req, res) => {
-    return res.status(200).json({ servicio: 'SIGEB', estado: 'modo_demostracion' });
+    const baseDatosConectada = mongoose.connection.readyState === 1;
+    const requiereBaseDatos = process.env.SIGEB_REQUIRE_MONGO === 'true';
+    const saludable = !requiereBaseDatos || baseDatosConectada;
+    return res.status(saludable ? 200 : 503).json({
+        servicio: 'SIGEB',
+        estado: baseDatosConectada ? 'operativo' : 'modo_demostracion',
+        baseDatos: baseDatosConectada ? 'conectada' : 'desconectada'
+    });
 });
 
 // --- RUTAS PÚBLICAS SIN AUTENTICACIÓN (PARA MOSTRAR EL AVANCE) ---
@@ -64,12 +74,20 @@ app.get('/historial', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'historial.html'));
 });
 
+app.get('/usuarios', requerirAutenticacion(['ASESORA']), (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'usuarios.html'));
+});
+
 app.get('/mi-historial', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'historial.html'));
 });
 
 app.get('/escaner', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'escaner_qr.html'));
+});
+
+app.get('/marcar', (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'marcar.html'));
 });
 
 // Middleware de manejo de errores 404

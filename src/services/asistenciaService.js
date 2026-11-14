@@ -1,6 +1,6 @@
 const { BrigadistaRepo, AsistenciaRepo } = require('../models/dataStore');
 const qrService = require('./qrService');
-const { validarUbicacion } = require('../utils/geoUtils');
+const { validarUbicacion, PRECISION_MAXIMA_METROS } = require('../utils/geoUtils');
 const {
     obtenerFechaActualSinaloa,
     obtenerHoraActualSinaloa,
@@ -53,7 +53,7 @@ async function obtenerEstadoActual(matricula) {
     };
 }
 
-async function procesarRegistroAsistencia({ matricula, codigoQr, latitud, longitud }) {
+async function procesarRegistroAsistencia({ matricula, codigoQr, latitud, longitud, precision }) {
     if (typeof matricula !== 'string' || !matricula.trim() || typeof codigoQr !== 'string' ||
         !codigoQr.trim() || latitud === undefined || longitud === undefined) {
         return { exito: false, codigoError: 'DATOS_INCOMPLETOS', mensaje: 'Se requieren los datos de la sesión, el código QR y la ubicación.' };
@@ -85,6 +85,21 @@ async function procesarRegistroAsistencia({ matricula, codigoQr, latitud, longit
         );
         if (!validacionGeo.coordenadasValidas) {
             return { exito: false, codigoError: 'UBICACION_INVALIDA', mensaje: 'El navegador no proporcionó coordenadas geográficas válidas.' };
+        }
+        let precisionMetros = null;
+        if (precision !== undefined && precision !== null) {
+            precisionMetros = Number(precision);
+            if (!Number.isFinite(precisionMetros) || precisionMetros < 0) {
+                return { exito: false, codigoError: 'UBICACION_INVALIDA', mensaje: 'La precisión de la ubicación enviada no es válida.' };
+            }
+            precisionMetros = Math.round(precisionMetros);
+            if (precisionMetros > PRECISION_MAXIMA_METROS) {
+                return {
+                    exito: false,
+                    codigoError: 'UBICACION_IMPRECISA',
+                    mensaje: `La ubicación del dispositivo es poco precisa (±${precisionMetros} m; máximo ${PRECISION_MAXIMA_METROS} m). Salga a un lugar abierto e intente de nuevo.`
+                };
+            }
         }
         if (!validacionGeo.valida) {
             return {
@@ -121,7 +136,8 @@ async function procesarRegistroAsistencia({ matricula, codigoQr, latitud, longit
                 ubicacionEntrada: {
                     latitud: Number(latitud),
                     longitud: Number(longitud),
-                    distanciaMetros: validacionGeo.distanciaMetros
+                    distanciaMetros: validacionGeo.distanciaMetros,
+                    precisionMetros
                 },
                 discrepancia: false
             });
@@ -163,7 +179,8 @@ async function procesarRegistroAsistencia({ matricula, codigoQr, latitud, longit
                 ubicacionSalida: {
                     latitud: Number(latitud),
                     longitud: Number(longitud),
-                    distanciaMetros: validacionGeo.distanciaMetros
+                    distanciaMetros: validacionGeo.distanciaMetros,
+                    precisionMetros
                 }
             }
         );

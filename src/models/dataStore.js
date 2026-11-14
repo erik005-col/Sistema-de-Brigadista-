@@ -6,11 +6,13 @@ const crypto = require('crypto');
 const Brigadista = require('./Brigadista');
 const CodigoQR = require('./CodigoQR');
 const Asistencia = require('./Asistencia');
+const Usuario = require('./Usuario');
 
 const DATA_DIR = process.env.SIGEB_DATA_DIR || path.join(__dirname, '../../data');
 const BRIGADISTAS_FILE = path.join(DATA_DIR, 'brigadistas.json');
 const CODIGOS_QR_FILE = path.join(DATA_DIR, 'codigos_qr.json');
 const ASISTENCIAS_FILE = path.join(DATA_DIR, 'asistencias.json');
+const USUARIOS_FILE = process.env.SIGEB_USERS_FILE || path.join(DATA_DIR, 'usuarios.json');
 
 // Datos iniciales institucionales basados en la documentación oficial de SIGEB
 const BRIGADISTAS_SEMILLA = [
@@ -56,6 +58,7 @@ const QR_OFICIAL_SEMILLA = {
 let memoriaBrigadistas = [...BRIGADISTAS_SEMILLA];
 let memoriaCodigosQR = [QR_OFICIAL_SEMILLA];
 let memoriaAsistencias = [];
+let memoriaUsuarios = [];
 
 function leerJSON(ruta, fallback = []) {
     try {
@@ -70,15 +73,31 @@ function leerJSON(ruta, fallback = []) {
 function escribirJSON(ruta, datos) {
     try {
         fs.writeFileSync(ruta, JSON.stringify(datos, null, 2), 'utf-8');
+        return true;
     } catch (e) {
         // En caso de entorno de solo lectura o restricción de permisos, mantiene en memoria
+        return false;
     }
+}
+
+function usuariosIniciales() {
+    try {
+        if (process.env.SIGEB_USERS_JSON) {
+            const usuarios = JSON.parse(process.env.SIGEB_USERS_JSON);
+            return Array.isArray(usuarios) ? usuarios : [];
+        }
+    } catch (error) {
+        console.error('SIGEB_USERS_JSON no contiene una lista JSON válida.');
+        return [];
+    }
+    return leerJSON(USUARIOS_FILE, []);
 }
 
 function inicializarAlmacenamiento() {
     memoriaBrigadistas = leerJSON(BRIGADISTAS_FILE, BRIGADISTAS_SEMILLA);
     memoriaCodigosQR = leerJSON(CODIGOS_QR_FILE, [QR_OFICIAL_SEMILLA]);
     memoriaAsistencias = leerJSON(ASISTENCIAS_FILE, []);
+    memoriaUsuarios = usuariosIniciales();
 }
 
 inicializarAlmacenamiento();
@@ -101,6 +120,18 @@ async function sincronizarSemillasMongo() {
         );
         const qrVigente = await CodigoQR.exists({ vigente: true });
         if (!qrVigente) await CodigoQR.create(QR_OFICIAL_SEMILLA);
+        const usuarios = usuariosIniciales();
+        if ((await Usuario.countDocuments()) === 0 && usuarios.length > 0) {
+            const normalizados = usuarios.map(usuario => ({
+                ...usuario,
+                id: String(usuario.id || crypto.randomUUID()),
+                identificador: String(usuario.identificador || usuario.matricula || usuario.correo || '').trim().toLowerCase(),
+                matricula: usuario.matricula ? String(usuario.matricula).trim().toUpperCase() : undefined,
+                correo: usuario.correo ? String(usuario.correo).trim().toLowerCase() : undefined
+            }));
+            await Usuario.insertMany(normalizados);
+            console.log(`Se cargaron ${normalizados.length} cuentas iniciales en MongoDB.`);
+        }
     } catch (err) {
         console.error('Error al sincronizar datos semilla en MongoDB:', err.message);
     }
@@ -121,6 +152,32 @@ const BrigadistaRepo = {
             return await Brigadista.find().sort({ nombreCompleto: 1 });
         }
         return leerJSON(BRIGADISTAS_FILE, memoriaBrigadistas);
+    },
+
+    async crearOActualizar(datos) {
+        const matricula = String(datos.matricula).trim().toUpperCase();
+        if (usaMongo()) {
+            return Brigadista.findOneAndUpdate(
+                { matricula },
+                {
+                    $set: { nombreCompleto: datos.nombreCompleto, ...(datos.carrera ? { carrera: datos.carrera } : {}) },
+                    $setOnInsert: { horasRequeridas: 480, horasAcumuladas: 0, estatus: 'ACTIVO' }
+                },
+                { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+            );
+        }
+        const lista = leerJSON(BRIGADISTAS_FILE, memoriaBrigadistas);
+        let brigadista = lista.find(item => String(item.matricula).trim().toUpperCase() === matricula);
+        if (brigadista) {
+            brigadista.nombreCompleto = datos.nombreCompleto;
+            if (datos.carrera) brigadista.carrera = datos.carrera;
+        } else {
+            brigadista = { matricula, nombreCompleto: datos.nombreCompleto, carrera: datos.carrera || '', horasRequeridas: 480, horasAcumuladas: 0, estatus: 'ACTIVO' };
+            lista.push(brigadista);
+        }
+        memoriaBrigadistas = lista;
+        if (!escribirJSON(BRIGADISTAS_FILE, lista)) throw new Error('No se pudo guardar el padrón de brigadistas.');
+        return brigadista;
     },
 
     async establecerHoras(matricula, horasAcumuladas) {
@@ -144,6 +201,45 @@ const BrigadistaRepo = {
 };
 
 // Operaciones para Códigos QR
+const UsuarioRepo = {
+    async buscarPorIdentificador(identificador) {
+        const valor = String(identificador || '').trim().toLowerCase();
+        if (usaMongo()) {
+            return Usuario.findOne({ $or: [
+                { identificador: valor },
+                { correo: valor },
+                { matricula: valor.toUpperCase() }
+            ] }).select('+password');
+        }
+        return usuariosIniciales().find(usuario =>
+            String(usuario.identificador || '').trim().toLowerCase() === valor ||
+            String(usuario.correo || '').trim().toLowerCase() === valor ||
+            String(usuario.matricula || '').trim().toLowerCase() === valor
+        ) || null;
+    },
+
+    async obtenerTodos() {
+        if (usaMongo()) return Usuario.find().select('-password').sort({ nombreCompleto: 1 }).lean();
+        return usuariosIniciales()
+            .map(({ password, ...usuario }) => usuario)
+            .sort((a, b) => String(a.nombreCompleto).localeCompare(String(b.nombreCompleto)));
+    },
+
+    async crear(datos) {
+        if (usaMongo()) return Usuario.create(datos);
+        if (process.env.SIGEB_USERS_JSON) {
+            throw new Error('Las altas desde la página requieren MongoDB conectado para guardarse permanentemente.');
+        }
+        const lista = leerJSON(USUARIOS_FILE, memoriaUsuarios);
+        lista.push(datos);
+        if (!escribirJSON(USUARIOS_FILE, lista)) {
+            throw new Error('No se pudo guardar el nuevo usuario. Verifica los permisos de data/usuarios.json.');
+        }
+        memoriaUsuarios = lista;
+        return datos;
+    }
+};
+
 const CodigoQRRepo = {
     async obtenerVigente() {
         if (usaMongo()) {
@@ -181,6 +277,28 @@ const CodigoQRRepo = {
         memoriaCodigosQR = lista;
         escribirJSON(CODIGOS_QR_FILE, lista);
         return nuevo;
+    },
+
+    async actualizarUbicacionVigente({ latitud, longitud, radioMetros }) {
+        const cambios = {
+            latitudReferencia: latitud,
+            longitudReferencia: longitud,
+            radioPermitidoMetros: radioMetros
+        };
+        if (usaMongo()) {
+            return await CodigoQR.findOneAndUpdate(
+                { vigente: true },
+                { $set: cambios },
+                { new: true, sort: { createdAt: -1 } }
+            );
+        }
+        const lista = leerJSON(CODIGOS_QR_FILE, memoriaCodigosQR);
+        const vigente = lista.find(q => q.vigente === true);
+        if (!vigente) return null;
+        Object.assign(vigente, cambios);
+        memoriaCodigosQR = lista;
+        escribirJSON(CODIGOS_QR_FILE, lista);
+        return vigente;
     },
 
     async desactivarTodos() {
@@ -315,6 +433,7 @@ const AsistenciaRepo = {
 module.exports = {
     sincronizarSemillasMongo,
     BrigadistaRepo,
+    UsuarioRepo,
     CodigoQRRepo,
     AsistenciaRepo
 };

@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 
-const DURACION_SESION_MS = 24 * 60 * 60 * 1000;
+const DURACION_SESION_MS = 30 * 24 * 60 * 60 * 1000;
 const sesionesActivas = new Map();
 
 function usuarioPublico(usuario) {

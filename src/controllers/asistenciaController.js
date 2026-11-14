@@ -3,7 +3,7 @@ const { BrigadistaRepo } = require('../models/dataStore');
 
 exports.registrarAsistencia = async (req, res) => {
     try {
-        const { codigoQr, latitud, longitud } = req.body;
+        const { codigoQr, latitud, longitud, precision } = req.body;
         if (typeof codigoQr !== 'string' || !codigoQr.trim() || latitud === undefined || longitud === undefined) {
             return res.status(400).json({ valido: false, error: 'Se requiere un código QR y la ubicación del dispositivo.' });
         }
@@ -12,7 +12,8 @@ exports.registrarAsistencia = async (req, res) => {
             matricula: req.usuario.matricula,
             codigoQr,
             latitud,
-            longitud
+            longitud,
+            precision
         });
 
         if (!resultado.exito) {
@@ -25,6 +26,7 @@ exports.registrarAsistencia = async (req, res) => {
                 SALIDA_DEMASIADO_PRONTO: 409,
                 QR_INVALIDO: 400,
                 UBICACION_INVALIDA: 400,
+                UBICACION_IMPRECISA: 400,
                 DATOS_INCOMPLETOS: 400
             };
             return res.status(statusPorError[resultado.codigoError] || 400).json({

@@ -50,12 +50,14 @@ const asistenciaSchema = new mongoose.Schema({
     ubicacionEntrada: {
         latitud: Number,
         longitud: Number,
-        distanciaMetros: Number
+        distanciaMetros: Number,
+        precisionMetros: Number
     },
     ubicacionSalida: {
         latitud: Number,
         longitud: Number,
-        distanciaMetros: Number
+        distanciaMetros: Number,
+        precisionMetros: Number
     },
     discrepancia: {
         type: Boolean,

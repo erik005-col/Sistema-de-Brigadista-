@@ -421,3 +421,52 @@
 /* Estado inicial y tipografía de la barra de avance. */
 .barra-relleno-inicial { width: 0%; }
 .texto-progreso-horas { font-size: 0.725rem; }
+
+
+/* Indicador de ubicación (actividad 3.3) */
+.estado-ubicacion {
+    margin: 12px 0 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}
+.estado-ubicacion-espera { background: #e8f0fe; color: #1a3a6b; }
+.estado-ubicacion-ok { background: #e6f6ec; color: #17653a; }
+.estado-ubicacion-aviso { background: #fff4de; color: #8a5a00; }
+.estado-ubicacion-error { background: #fde8e8; color: #9b1c1c; }
+
+/* Panel principal: resumen compacto junto al escáner */
+.portal-brigadista main.container-fluid { max-width: 1500px; margin-inline: auto; }
+.asistencia-reloj { gap: .65rem; padding: .45rem .8rem; border: 1px solid var(--sigeb-card-border); border-radius: 10px; color: var(--sigeb-text-muted); font-size: .72rem; }
+.asistencia-reloj strong { color: var(--sigeb-primary); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.panel-bienvenida { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; margin-bottom: 1.35rem; padding: 1.35rem 1.5rem; border: 1px solid #dfe7f2; border-radius: 16px; background: linear-gradient(110deg, #fff 0%, #f4f8ff 100%); }
+.panel-bienvenida h1 { margin: .15rem 0 .3rem; color: var(--sigeb-primary); font-size: clamp(1.3rem, 2.5vw, 1.8rem); font-weight: 800; letter-spacing: -.04em; }
+.panel-bienvenida p:not(.panel-kicker) { margin: 0; color: var(--sigeb-text-muted); font-size: .84rem; }
+.panel-kicker { margin: 0; color: #61728b; font-size: .65rem; font-weight: 800; letter-spacing: .09em; }
+.btn-historial-rapido { display: inline-flex; align-items: center; gap: .8rem; flex: 0 0 auto; padding: .7rem .95rem; border: 1px solid #d8e1ee; border-radius: 10px; background: #fff; color: #173963; font-size: .78rem; font-weight: 750; text-decoration: none; }
+.btn-historial-rapido:hover, .enlace-historial-jornada:hover { border-color: #9fb9dd; color: #0f4c91; }
+.tarjeta-resumen-jornada { height: 100%; margin: 0; padding: 1.35rem; border-radius: 14px; }
+.resumen-encabezado { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.1rem; }
+.resumen-encabezado h2 { margin: .2rem 0 0; color: var(--sigeb-primary); font-size: 1.15rem; font-weight: 800; }
+.resumen-encabezado .badge-jornada-estado { text-align: center; }
+.tarjeta-resumen-jornada .banner-accion-actual { margin-bottom: .8rem; padding: .9rem; }
+.tarjeta-resumen-jornada .banner-titulo-accion { font-size: .92rem; }
+.tarjeta-resumen-jornada .banner-instruccion-accion { margin: 0; font-size: .76rem; line-height: 1.55; }
+.tarjeta-resumen-jornada .caja-progreso-horas { margin-top: .9rem; padding-top: .9rem; }
+.resumen-horas { display: flex; justify-content: space-between; gap: .5rem; margin-top: .55rem; color: var(--sigeb-text-muted); font-size: .7rem; }
+.resumen-horas strong { color: var(--sigeb-primary); }
+.nota-privacidad { display: flex; align-items: flex-start; gap: .65rem; margin: 1.1rem 0; padding: .75rem; border-radius: 10px; background: #f4f7fb; }
+.nota-privacidad p { margin: 0; color: #5b6c84; font-size: .72rem; line-height: 1.5; }
+.nota-icono { display: grid; place-items: center; width: 25px; height: 25px; flex: 0 0 25px; border-radius: 8px; background: #e5eefb; color: #2861a8; font-size: 1rem; }
+.enlace-historial-jornada { display: flex; justify-content: space-between; padding-top: .85rem; border-top: 1px solid var(--sigeb-card-border); color: #244f82; font-size: .77rem; font-weight: 750; text-decoration: none; }
+.tarjeta-escaner { margin-bottom: 0; border-radius: 14px; }
+
+@media (max-width: 767.98px) {
+    .asistencia-reloj { padding: .35rem .5rem; }
+    .asistencia-reloj span { display: none; }
+    .panel-bienvenida { align-items: flex-start; flex-direction: column; padding: 1.1rem; }
+    .btn-historial-rapido { width: 100%; justify-content: space-between; }
+    .tarjeta-resumen-jornada { padding: 1.1rem; }
+}

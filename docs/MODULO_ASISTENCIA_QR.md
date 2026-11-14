@@ -79,3 +79,19 @@ db.asistencias.aggregate([
 ```
 
 No eliminar ni modificar jornadas históricas automáticamente. Cualquier conciliación requiere revisión y autorización de la asesora.
+
+## Actualización: QR dinámico y operación sostenida
+
+El kiosco `/escaner` solicita tokens firmados de 30 segundos a `GET /api/qr/generar` y renueva el QR cada 20 segundos. Si pierde conexión, oculta el código y muestra que está reconectando. El QR abre `/marcar?qr=...`, solicita GPS al cargar y presenta instrucciones de recuperación.
+
+- Configurar `SIGEB_QR_SECRET` en producción con un secreto aleatorio persistente de al menos 32 caracteres, compartido entre todas las instancias. `.env.example` es una guía; no copiar literalmente su valor de ejemplo.
+- El QR temporal usa la ubicación del QR institucional vigente, configurada desde administración. Verificar físicamente las coordenadas y el radio antes de habilitar registros reales.
+- La cookie actual dura 24 horas y las sesiones viven en memoria. Para sesiones persistentes de 30 días hace falta un almacén compartido que sobreviva despliegues.
+- SIGEB todavía usa MongoDB en producción y JSON solo para desarrollo/demostración. PostgreSQL requiere una migración explícita de cuentas, brigadistas y asistencias, con conciliación de jornadas abiertas y pruebas de equivalencia. Los modelos actuales usan Mongoose y no aceptan una conexión PostgreSQL directamente.
+- El registro manual y el cierre nocturno deben guardar autor, motivo y marcas de auditoría. No cerrar jornadas históricas sin dejar una salida incompleta trazable.
+
+## Altas de usuarios
+
+La asesora puede abrir `/usuarios` o usar el botón **Altas de brigadistas** desde Auditoría. Cada alta crea o actualiza el registro de padrón y crea una cuenta `BRIGADISTA`; la matrícula es el identificador para iniciar sesión y la contraseña debe tener 10 caracteres como mínimo. El servidor guarda un hash scrypt, nunca la contraseña en claro.
+
+En desarrollo, las altas se guardan en `data/usuarios.json` y `data/brigadistas.json`. Con MongoDB conectado, se guardan en las colecciones `usuarios` y `brigadistas`. Si la colección `usuarios` está vacía, el arranque importa una sola vez las cuentas iniciales de `SIGEB_USERS_JSON` o del archivo privado local. Para Render debe existir al menos una cuenta `ASESORA` inicial en `SIGEB_USERS_JSON` para que alguien pueda iniciar sesión y utilizar el módulo. La creación desde la página requiere MongoDB conectado cuando `SIGEB_REQUIRE_MONGO=true`.

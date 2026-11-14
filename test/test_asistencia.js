@@ -247,6 +247,47 @@ async function ejecutarPruebas() {
         assert.equal(await verifyPassword('OtraClaveIncorrecta', hash), false);
     });
 
+    await prueba('Ubicación con precisión deficiente (>150 m) es rechazada aunque esté dentro del radio', async () => {
+        const qr = await qrService.obtenerCodigoOficial();
+        const resultado = await asistenciaService.procesarRegistroAsistencia({
+            matricula: 'BRIG-002', codigoQr: qr.codigo, latitud: 25.7904, longitud: -108.9958, precision: 800
+        });
+        assert.equal(resultado.exito, false);
+        assert.equal(resultado.codigoError, 'UBICACION_IMPRECISA');
+    });
+
+    await prueba('Precisión no numérica es rechazada como ubicación inválida', async () => {
+        const qr = await qrService.obtenerCodigoOficial();
+        const resultado = await asistenciaService.procesarRegistroAsistencia({
+            matricula: 'BRIG-002', codigoQr: qr.codigo, latitud: 25.7904, longitud: -108.9958, precision: 'abc'
+        });
+        assert.equal(resultado.exito, false);
+        assert.equal(resultado.codigoError, 'UBICACION_INVALIDA');
+    });
+
+    await prueba('La asesora puede configurar la ubicación y el radio de la estación', async () => {
+        const resultado = await qrService.configurarUbicacionEstacion({ latitud: 25.80, longitud: -109.00, radioMetros: 120 });
+        assert.equal(resultado.exito, true);
+        const validacion = await qrService.validarCodigoQr((await qrService.obtenerCodigoOficial()).codigo);
+        assert.equal(validacion.latitud, 25.80);
+        assert.equal(validacion.longitud, -109.00);
+        assert.equal(validacion.radioMetros, 120);
+    });
+
+    await prueba('Configuración de ubicación rechaza coordenadas o radios inválidos', async () => {
+        assert.equal((await qrService.configurarUbicacionEstacion({ latitud: 200, longitud: -109, radioMetros: 100 })).exito, false);
+        assert.equal((await qrService.configurarUbicacionEstacion({ latitud: 25.8, longitud: -109, radioMetros: 5 })).exito, false);
+        assert.equal((await qrService.configurarUbicacionEstacion({ latitud: 25.8, longitud: -109, radioMetros: 99999 })).exito, false);
+    });
+
+    await prueba('Renovar el QR conserva la ubicación configurada de la estación', async () => {
+        await qrService.configurarUbicacionEstacion({ latitud: 25.81, longitud: -109.01, radioMetros: 150 });
+        const nuevo = await qrService.renovarCodigoEstacion('Renovación con ubicación conservada');
+        assert.equal(nuevo.latitudReferencia, 25.81);
+        assert.equal(nuevo.longitudReferencia, -109.01);
+        assert.equal(nuevo.radioPermitidoMetros, 150);
+    });
+
     console.log(`--- RESULTADO: ${aprobadas}/${ejecutadas} PRUEBAS APROBADAS ---`);
     fs.rmSync(directorioTemporal, { recursive: true, force: true });
     if (aprobadas !== ejecutadas) process.exitCode = 1;
