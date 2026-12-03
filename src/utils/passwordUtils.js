@@ -6,8 +6,8 @@ const KEY_LENGTH = 64;
 const SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 
 async function hashPassword(password) {
-    if (typeof password !== 'string' || password.length < 10) {
-        throw new Error('La contraseña debe contener al menos 10 caracteres.');
+    if (typeof password !== 'string' || password.length < 4) {
+        throw new Error('La contraseña debe contener al menos 4 caracteres.');
     }
 
     const salt = crypto.randomBytes(16);

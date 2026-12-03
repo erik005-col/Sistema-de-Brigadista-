@@ -1,3 +1,6 @@
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
 const { BrigadistaRepo, AsistenciaRepo } = require('../models/dataStore');
 const qrService = require('./qrService');
 const { validarUbicacion, PRECISION_MAXIMA_METROS } = require('../utils/geoUtils');
@@ -9,6 +12,78 @@ const {
 
 const bloqueosConcurrencia = new Set();
 const DURACION_MINIMA_JORNADA_MS = 30 * 1000;
+const DATA_DIR = process.env.SIGEB_DATA_DIR || path.join(__dirname, '../../data');
+const DISCREPANCIAS_FILE = path.join(DATA_DIR, 'discrepancias.json');
+const CONFIG_HORAS_FILE = path.join(DATA_DIR, 'config_horas.json');
+
+function leerConfigHoras() {
+    try {
+        if (!fs.existsSync(CONFIG_HORAS_FILE)) return { horasBaseMes: 60 };
+        const parsed = JSON.parse(fs.readFileSync(CONFIG_HORAS_FILE, 'utf-8') || '{}');
+        const base = Number(parsed.horasBaseMes);
+        return { horasBaseMes: Number.isFinite(base) && base > 0 ? base : 60 };
+    } catch { return { horasBaseMes: 60 }; }
+}
+
+function guardarConfigHoras(horasBaseMes) {
+    const base = Number(horasBaseMes);
+    if (!Number.isFinite(base) || base < 1 || base > 300) {
+        return { exito: false, mensaje: 'Las horas base del mes deben estar entre 1 y 300.' };
+    }
+    const config = { horasBaseMes: Math.round(base * 10) / 10, actualizadoEn: new Date().toISOString() };
+    try {
+        if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+        fs.writeFileSync(CONFIG_HORAS_FILE, JSON.stringify(config, null, 2), 'utf-8');
+        return { exito: true, config };
+    } catch {
+        return { exito: false, mensaje: 'No se pudo guardar la configuración de horas.' };
+    }
+}
+
+async function calcularHorasMesActual(matricula) {
+    const mesActual = obtenerFechaActualSinaloa().slice(0, 7); // YYYY-MM
+    const registros = await AsistenciaRepo.obtenerPorMatricula(matricula, 200);
+    const total = registros
+        .filter(r => r.estadoJornada === 'COMPLETADA' && r.discrepancia !== true && String(r.fecha || '').startsWith(mesActual))
+        .reduce((s, r) => s + (Number(r.horasJornada) || 0), 0);
+    return Math.round(total * 100) / 100;
+}
+
+function leerDiscrepancias() {
+    try {
+        if (!fs.existsSync(DISCREPANCIAS_FILE)) return [];
+        return JSON.parse(fs.readFileSync(DISCREPANCIAS_FILE, 'utf-8') || '[]');
+    } catch { return []; }
+}
+
+function escribirDiscrepancias(lista) {
+    try {
+        if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+        fs.writeFileSync(DISCREPANCIAS_FILE, JSON.stringify(lista, null, 2), 'utf-8');
+    } catch {}
+}
+
+function registrarDiscrepanciaGeo({ matricula, nombreCompleto, latitud, longitud, distanciaMetros, radioPermitidoMetros, motivoDiscrepancia }) {
+    const ahora = new Date();
+    const lista = leerDiscrepancias();
+    lista.unshift({
+        id: 'disc_' + crypto.randomBytes(6).toString('hex'),
+        matricula,
+        nombreCompleto,
+        fecha: obtenerFechaActualSinaloa(ahora),
+        hora: obtenerHoraActualSinaloa(ahora),
+        latitud: Number(latitud),
+        longitud: Number(longitud),
+        distanciaMetros,
+        radioPermitidoMetros,
+        motivoDiscrepancia,
+        estado: 'PENDIENTE',
+        revisadoPor: null,
+        fechaRevision: null,
+        createdAt: ahora.toISOString()
+    });
+    escribirDiscrepancias(lista.slice(0, 200));
+}
 
 async function obtenerEstadoActual(matricula) {
     if (!matricula) throw new Error('Matrícula requerida para consultar estado.');
@@ -102,12 +177,22 @@ async function procesarRegistroAsistencia({ matricula, codigoQr, latitud, longit
             }
         }
         if (!validacionGeo.valida) {
+            const motivo = `El dispositivo se encuentra fuera del área autorizada. Distancia: ${validacionGeo.distanciaMetros} m; radio permitido: ${validacionGeo.radioPermitidoMetros} m.`;
+            registrarDiscrepanciaGeo({
+                matricula: matLimpia,
+                nombreCompleto: brigadista.nombreCompleto,
+                latitud,
+                longitud,
+                distanciaMetros: validacionGeo.distanciaMetros,
+                radioPermitidoMetros: validacionGeo.radioPermitidoMetros,
+                motivoDiscrepancia: motivo
+            });
             return {
                 exito: false,
                 codigoError: 'UBICACION_FUERA_DE_RANGO',
                 distanciaMetros: validacionGeo.distanciaMetros,
                 radioPermitidoMetros: validacionGeo.radioPermitidoMetros,
-                mensaje: `El dispositivo se encuentra fuera del área autorizada. Distancia: ${validacionGeo.distanciaMetros} m; radio permitido: ${validacionGeo.radioPermitidoMetros} m.`
+                mensaje: motivo
             };
         }
 
@@ -227,4 +312,29 @@ async function obtenerHistorialPorMatricula(matricula, limite = 100) {
     return AsistenciaRepo.obtenerPorMatricula(matricula, limite);
 }
 
-module.exports = { obtenerEstadoActual, procesarRegistroAsistencia, obtenerHistorialRegistros, obtenerHistorialPorMatricula };
+async function obtenerDiscrepancias() {
+    return leerDiscrepancias();
+}
+
+async function marcarDiscrepanciaRevisada(id, revisadoPor) {
+    const lista = leerDiscrepancias();
+    const item = lista.find(d => d.id === id);
+    if (!item) return null;
+    item.estado = 'REVISADA';
+    item.revisadoPor = revisadoPor || 'asesora';
+    item.fechaRevision = new Date().toISOString();
+    escribirDiscrepancias(lista);
+    return item;
+}
+
+module.exports = {
+    obtenerEstadoActual,
+    procesarRegistroAsistencia,
+    obtenerHistorialRegistros,
+    obtenerHistorialPorMatricula,
+    obtenerDiscrepancias,
+    marcarDiscrepanciaRevisada,
+    leerConfigHoras,
+    guardarConfigHoras,
+    calcularHorasMesActual
+};

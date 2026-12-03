@@ -1,4 +1,38 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c31"><title>Registrar asistencia | SIGEB</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f1f5f2;color:#163a30;font:16px system-ui,sans-serif}.card{width:min(92vw,520px);padding:32px 24px;background:#fff;border-radius:22px;box-shadow:0 16px 48px #183b3018;text-align:center}h1{font-size:clamp(1.7rem,6vw,2.3rem)}#estado{font-size:1.1rem;line-height:1.5}.ok{font-size:1.5rem!important;font-weight:800;background:#e4f6e9;color:#155b2d;padding:24px 12px;border-radius:14px}.error{background:#fff1ed;color:#8f2d1f;padding:16px 12px;border-radius:14px}.registro-confirmado{background:#16803c;color:white}.registro-confirmado .card{background:#e4f6e9}.registro-confirmado .card h1{color:#155b2d}.action{display:inline-block;margin-top:14px;color:#176b4f;font-weight:700}
-</style></head><body><main class="card"><h1>SIGEB · Asistencia</h1><div id="estado" role="status" aria-live="polite">Preparando el registro…</div><a id="login" class="action" href="/login" hidden>Iniciar sesión; después vuelve a escanear el código</a></main><script src="/js/marcar.js"></script></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1a30">
+  <title>Registrar asistencia | SIGEB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f8fb;color:#0b1a30;font-family:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;padding:16px}
+    .card{width:min(94vw,500px);padding:32px 26px;background:#fff;border:1px solid #e3e8ef;border-radius:18px;box-shadow:0 12px 32px rgba(11,26,48,.08);text-align:center}
+    .marca{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:4px 12px;border-radius:99px;background:#eef2ff;color:#0b1a30;font-size:.72rem;font-weight:800;letter-spacing:.04em}
+    .marca-badge{width:20px;height:20px;border-radius:5px;background:#0b1a30;color:#fff;display:inline-grid;place-items:center;font-size:.68rem}
+    h1{margin:0 0 16px;font-size:clamp(1.5rem,5vw,2rem);font-weight:800;color:#0b1a30;letter-spacing:-.02em}
+    #estado{font-size:1rem;line-height:1.5;color:#52647e}
+    .ok{font-size:1.25rem!important;font-weight:800;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:20px 14px;border-radius:12px}
+    .error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:16px 14px;border-radius:12px;font-weight:600}
+    .registro-confirmado{background:#0b1a30}
+    .registro-confirmado .card{border-color:#a7f3d0}
+    .action{display:inline-block;margin-top:16px;padding:10px 18px;border-radius:10px;background:#0b1a30;color:#fff;font-weight:700;font-size:.88rem;text-decoration:none}
+    .action:hover{background:#12294a}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="marca"><span class="marca-badge">S</span> SIGEB · UAS</div>
+    <h1>Registro de Asistencia</h1>
+    <div id="estado" role="status" aria-live="polite">Preparando el registro…</div>
+    <a id="login" class="action" href="/login" hidden>Iniciar sesión para continuar</a>
+    <a id="irPanel" class="action" href="/asistencia" hidden>Ir a mi panel de asistencia</a>
+  </main>
+  <script src="/js/marcar.js"></script>
+</body>
+</html>

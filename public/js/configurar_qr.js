@@ -212,8 +212,64 @@ function descargarCodigoQRPng() {
     }
 }
 
+function mostrarToastQR(mensaje, tipo = 'exito') {
+    const contenedor = document.getElementById('toastContenedorQR');
+    if (!contenedor) return;
+    const colores = { exito: '#059669', error: '#dc2626', info: '#2563eb' };
+    const id = 'toast-qr-' + Date.now();
+    const div = document.createElement('div');
+    div.id = id;
+    div.style.cssText = `background:#fff;border:1px solid #e3e8ef;border-left:4px solid ${colores[tipo] || colores.info};border-radius:10px;padding:.75rem 1rem;margin-bottom:.5rem;box-shadow:0 4px 16px rgba(11,26,48,.1);font-size:.82rem;display:flex;align-items:center;gap:.6rem;`;
+    const span = document.createElement('span');
+    span.style.flex = '1';
+    span.textContent = mensaje;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '✕';
+    btn.style.cssText = 'background:none;border:none;color:#9db0cb;cursor:pointer;font-size:1rem;padding:0;';
+    btn.addEventListener('click', () => div.remove());
+    div.append(span, btn);
+    contenedor.appendChild(div);
+    setTimeout(() => div.remove(), 5000);
+}
+
+function confirmarAccionModal(titulo, mensaje, esPeligro = false) {
+    return new Promise((resolve) => {
+        const modalEl = document.getElementById('modalConfirmacionQR');
+        const tituloEl = document.getElementById('modalConfirmacionQRTitulo');
+        const msgEl = document.getElementById('modalConfirmacionQRMensaje');
+        const btnConfirmar = document.getElementById('btnConfirmarAccionQR');
+        if (!modalEl || typeof bootstrap === 'undefined') {
+            resolve(true);
+            return;
+        }
+        tituloEl.textContent = titulo;
+        msgEl.textContent = mensaje;
+        btnConfirmar.className = esPeligro ? 'btn btn-sm btn-danger' : 'btn btn-sm btn-sigeb-primario';
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        let resuelto = false;
+        const onConfirmar = () => {
+            resuelto = true;
+            btnConfirmar.removeEventListener('click', onConfirmar);
+            modal.hide();
+            resolve(true);
+        };
+        const onOcultar = () => {
+            modalEl.removeEventListener('hidden.bs.modal', onOcultar);
+            btnConfirmar.removeEventListener('click', onConfirmar);
+            if (!resuelto) resolve(false);
+        };
+        btnConfirmar.addEventListener('click', onConfirmar);
+        modalEl.addEventListener('hidden.bs.modal', onOcultar);
+        modal.show();
+    });
+}
+
 async function solicitarRenovacionQr() {
-    const confirmacion = confirm('¿Desea renovar el código QR oficial de la estación? Los códigos anteriores dejarán de ser válidos.');
+    const confirmacion = await confirmarAccionModal(
+        'Renovar código QR',
+        '¿Desea renovar el código QR oficial de la estación? Los códigos anteriores dejarán de ser válidos.'
+    );
     if (!confirmacion) return;
 
     try {
@@ -227,25 +283,29 @@ async function solicitarRenovacionQr() {
             codigoActual = datos.datos.codigo;
             actualizarVistaCartel(datos.datos);
             renderizarQr(datos.datos.codigo);
-            alert('Código QR oficial renovado exitosamente.');
+            mostrarToastQR('Código QR oficial renovado exitosamente.', 'exito');
         } else {
-            alert('No fue posible renovar el código: ' + (datos.mensaje || 'Error interno'));
+            mostrarToastQR('No fue posible renovar el código: ' + (datos.mensaje || 'Error interno'), 'error');
         }
     } catch (e) {
-        alert('Error de conexión al renovar código QR.');
+        mostrarToastQR('Error de conexión al renovar código QR.', 'error');
     }
 }
 
 async function desactivarCodigoQr() {
-    const confirmar = confirm('¿Desea desactivar el código QR actual? Después de esta acción ningún brigadista podrá registrar asistencia hasta generar uno nuevo.');
+    const confirmar = await confirmarAccionModal(
+        'Desactivar código QR',
+        '¿Desea desactivar el código QR actual? Ningún brigadista podrá registrar asistencia hasta generar uno nuevo.',
+        true
+    );
     if (!confirmar) return;
     try {
         const respuesta = await fetch('/api/qr/desactivar', { method: 'POST' });
         const resultado = await respuesta.json();
         if (!respuesta.ok || !resultado.exito) throw new Error(resultado.mensaje || 'No fue posible desactivar el QR.');
         mostrarQrDesactivado();
-        alert('El código QR fue desactivado. Genere uno nuevo cuando esté listo para habilitar los registros.');
+        mostrarToastQR('El código QR fue desactivado. Genere uno nuevo cuando esté listo para habilitar los registros.', 'info');
     } catch (error) {
-        alert(error.message || 'Error de conexión al desactivar el código QR.');
+        mostrarToastQR(error.message || 'Error de conexión al desactivar el código QR.', 'error');
     }
 }

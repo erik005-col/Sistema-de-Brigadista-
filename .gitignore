@@ -18,3 +18,4 @@ data/asistencias.json
 node_modules/
 
 data/*.json
+data/uploads/

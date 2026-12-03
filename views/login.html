@@ -3,62 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1a30">
-    <meta name="description" content="Acceso al Sistema Integral de Brigadistas.">
-    <title>SIGEB | Acceso al sistema</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#002855">
+    <title>SIGEB | Iniciar Sesión</title>
     <link href="/css/global.css" rel="stylesheet">
     <link href="/css/login.css" rel="stylesheet">
 </head>
 <body class="pantalla-login">
-    <main class="login-shell">
-        <section class="login-panel-institucional" aria-label="Información del sistema">
-            <div class="login-marca">
-                <div class="login-escudo" aria-hidden="true">S</div>
-                <div>
-                    <span class="marca-nombre">SIGEB</span>
-                    <span class="marca-descripcion">Servicio Social Universitario</span>
-                </div>
+    <header class="uas-login-header">
+        <div class="uas-login-top">
+            <div>
+                <strong>Universidad Autónoma de Sinaloa</strong>
             </div>
-        </section>
+        </div>
+        <div class="uas-login-gold">Dirección General de Servicio Social</div>
+    </header>
 
-        <section class="login-form-panel" aria-labelledby="tituloAcceso">
-            <div class="login-form-contenido">
-                <div class="login-form-marca-movil">
-                    <div class="login-escudo" aria-hidden="true">S</div>
-                    <span>SIGEB</span>
+    <main class="login-contenedor">
+        <section class="login-caja" aria-labelledby="tituloAcceso">
+            <h1 id="tituloAcceso" style="margin-bottom:1.15rem;">Iniciar sesión</h1>
+
+            <div id="alertaLogin" class="d-none" role="alert" aria-live="polite"></div>
+
+            <form id="formLogin" class="formulario-login" novalidate>
+                <div class="grupo-campo">
+                    <label for="inputUsuario" class="etiqueta-login">Matrícula o usuario</label>
+                    <input type="text" id="inputUsuario" class="input-login" placeholder="Ej. 20261234" required autocomplete="username" autocapitalize="none">
                 </div>
-                <h2 id="tituloAcceso">Iniciar sesión</h2>
-                <p class="login-instruccion">Accede con tu cuenta institucional o número de matrícula.</p>
 
-                <div id="alertaLogin" class="d-none" role="alert" aria-live="polite"></div>
-
-                <form id="formLogin" class="formulario-login" novalidate>
-                    <div class="grupo-campo">
-                        <label for="inputUsuario" class="etiqueta-login">Matrícula o usuario institucional</label>
-                        <input type="text" id="inputUsuario" class="input-login" placeholder="ej. 20210943 o usuario" required autocomplete="username" autocapitalize="none">
+                <div class="grupo-campo">
+                    <label for="inputPassword" class="etiqueta-login">Contraseña</label>
+                    <div class="campo-password">
+                        <input type="password" id="inputPassword" class="input-login" placeholder="Contraseña" required autocomplete="current-password">
+                        <button type="button" class="btn-mostrar-password" id="btnMostrarPassword" aria-label="Mostrar contraseña" aria-pressed="false">Ver</button>
                     </div>
+                </div>
 
-                    <div class="grupo-campo">
-                        <label for="inputPassword" class="etiqueta-login">Contraseña</label>
-                        <div class="campo-password">
-                            <input type="password" id="inputPassword" class="input-login" placeholder="Ingresa tu contraseña" required autocomplete="current-password">
-                            <button type="button" class="btn-mostrar-password" id="btnMostrarPassword" aria-label="Mostrar contraseña" aria-pressed="false">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <button type="submit" id="btnSubmit" class="btn-login-ingresar">Entrar al sistema</button>
-                </form>
-
-                <div class="login-separador"></div>
-                <p class="login-ayuda">Si tienes problemas para acceder, comunícate con la asesora de servicio social.</p>
-            </div>
+                <button type="submit" id="btnSubmit" class="btn-login-ingresar">Entrar</button>
+            </form>
         </section>
     </main>
+
     <script src="/js/login.js"></script>
 </body>
 </html>

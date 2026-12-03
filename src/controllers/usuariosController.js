@@ -33,8 +33,8 @@ exports.crearBrigadista = async (req, res) => {
         if (!/^[A-Z0-9-]{3,30}$/.test(matricula)) {
             return res.status(400).json({ mensaje: 'La matrícula debe tener entre 3 y 30 letras, números o guiones.' });
         }
-        if (password.length < 10 || password.length > 200) {
-            return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 10 caracteres.' });
+        if (password.length < 4 || password.length > 200) {
+            return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 4 caracteres.' });
         }
         if (await UsuarioRepo.buscarPorIdentificador(matricula)) {
             return res.status(409).json({ mensaje: 'Ya existe una cuenta con esa matrícula.' });
@@ -76,5 +76,107 @@ exports.crearBrigadista = async (req, res) => {
         }
         console.error('Error al crear cuenta de brigadista:', error.message);
         return res.status(500).json({ mensaje: error.message || 'No fue posible crear la cuenta.' });
+    }
+};
+
+exports.editarBrigadista = async (req, res) => {
+    try {
+        const matricula = String(req.params.matricula || '').trim().toUpperCase();
+        if (!matricula) return res.status(400).json({ mensaje: 'Matrícula requerida.' });
+
+        const existente = await UsuarioRepo.buscarPorIdentificador(matricula);
+        if (!existente || existente.rol !== 'BRIGADISTA') {
+            return res.status(404).json({ mensaje: 'Brigadista no encontrado.' });
+        }
+
+        const nuevaMatricula = typeof req.body.matricula === 'string' && req.body.matricula.trim()
+            ? req.body.matricula.trim().toUpperCase()
+            : matricula;
+        if (!/^[A-Z0-9-]{3,30}$/.test(nuevaMatricula)) {
+            return res.status(400).json({ mensaje: 'La matrícula debe tener entre 3 y 30 letras, números o guiones.' });
+        }
+        if (nuevaMatricula !== matricula && await UsuarioRepo.buscarPorIdentificador(nuevaMatricula)) {
+            return res.status(409).json({ mensaje: 'Ya existe otro usuario con esa matrícula.' });
+        }
+
+        const nombreCompleto = typeof req.body.nombreCompleto === 'string'
+            ? req.body.nombreCompleto.trim().replace(/\s+/g, ' ')
+            : existente.nombreCompleto;
+        if (nombreCompleto.length < 3 || nombreCompleto.length > 150) {
+            return res.status(400).json({ mensaje: 'El nombre completo debe tener entre 3 y 150 caracteres.' });
+        }
+
+        const carrera = req.body.carrera !== undefined
+            ? String(req.body.carrera || '').trim().slice(0, 160)
+            : (existente.carrera || '');
+
+        const estatusSolicitado = typeof req.body.estatus === 'string'
+            ? req.body.estatus.trim().toUpperCase()
+            : null;
+        if (estatusSolicitado && !['ACTIVO', 'INACTIVO', 'CONCLUIDO'].includes(estatusSolicitado)) {
+            return res.status(400).json({ mensaje: 'Estatus inválido. Valores permitidos: ACTIVO, INACTIVO, CONCLUIDO.' });
+        }
+
+        const cambiosUsuario = { nombreCompleto, carrera: carrera || null };
+        if (nuevaMatricula !== matricula) {
+            cambiosUsuario.matricula = nuevaMatricula;
+        }
+        if (estatusSolicitado) {
+            cambiosUsuario.activo = estatusSolicitado !== 'INACTIVO';
+        }
+
+        const nuevaPassword = typeof req.body.password === 'string' ? req.body.password : '';
+        if (nuevaPassword.length > 0) {
+            if (nuevaPassword.length < 4 || nuevaPassword.length > 200) {
+                return res.status(400).json({ mensaje: 'La nueva contraseña debe tener al menos 4 caracteres.' });
+            }
+            cambiosUsuario.password = await hashPassword(nuevaPassword);
+        }
+
+        const usuarioActualizado = await UsuarioRepo.actualizarPorMatricula(matricula, cambiosUsuario);
+        await BrigadistaRepo.actualizarPorMatricula(matricula, {
+            ...(nuevaMatricula !== matricula ? { matricula: nuevaMatricula } : {}),
+            nombreCompleto,
+            carrera,
+            ...(estatusSolicitado ? { estatus: estatusSolicitado } : {})
+        });
+
+        return res.status(200).json({
+            exito: true,
+            mensaje: `Datos de ${nombreCompleto} actualizados correctamente.`,
+            usuario: usuarioActualizado
+        });
+    } catch (error) {
+        console.error('Error al editar brigadista:', error.message);
+        return res.status(500).json({ mensaje: error.message || 'No fue posible actualizar al brigadista.' });
+    }
+};
+
+exports.cambiarEstadoBrigadista = async (req, res) => {
+    try {
+        const matricula = String(req.params.matricula || '').trim().toUpperCase();
+        if (!matricula) return res.status(400).json({ mensaje: 'Matrícula requerida.' });
+
+        const existente = await UsuarioRepo.buscarPorIdentificador(matricula);
+        if (!existente || existente.rol !== 'BRIGADISTA') {
+            return res.status(404).json({ mensaje: 'Brigadista no encontrado.' });
+        }
+
+        const activo = typeof req.body.activo === 'boolean' ? req.body.activo : !existente.activo;
+        const nuevoEstatus = activo ? 'ACTIVO' : 'INACTIVO';
+
+        const usuarioActualizado = await UsuarioRepo.actualizarPorMatricula(matricula, { activo });
+        await BrigadistaRepo.actualizarPorMatricula(matricula, { estatus: nuevoEstatus });
+
+        return res.status(200).json({
+            exito: true,
+            mensaje: activo
+                ? `La cuenta ${matricula} fue reactivada.`
+                : `La cuenta ${matricula} fue dada de baja.`,
+            usuario: usuarioActualizado
+        });
+    } catch (error) {
+        console.error('Error al cambiar estado de brigadista:', error.message);
+        return res.status(500).json({ mensaje: error.message || 'No fue posible cambiar el estado de la cuenta.' });
     }
 };

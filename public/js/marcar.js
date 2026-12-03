@@ -6,7 +6,12 @@
   if (!qr) { mostrar('El enlace no contiene un código de registro. Escanea nuevamente la pantalla.', 'error'); return; }
   mostrar('Verificando sesión…');
   fetch('/api/auth/perfil', { cache: 'no-store' }).then(async perfil => {
-    if (perfil.status === 401) { mostrar('Inicia sesión para registrar tu asistencia.'); login.hidden = false; return null; }
+    if (perfil.status === 401) {
+      mostrar('Inicia sesión para registrar tu asistencia.');
+      login.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+      login.hidden = false;
+      return null;
+    }
     if (!perfil.ok) throw new Error('No fue posible verificar tu sesión. Comprueba tu conexión e inténtalo de nuevo.');
     const datosPerfil = await perfil.json();
     if (datosPerfil.usuario?.rol !== 'BRIGADISTA') throw new Error('Esta cuenta no tiene permiso para registrar asistencia.');
@@ -24,6 +29,8 @@
         const tipo = r.tipo === 'ENTRADA' ? 'ENTRADA' : 'SALIDA';
         mostrar(`${tipo} REGISTRADA · ${r.registro.nombreCompleto} · ${tipo === 'ENTRADA' ? r.registro.horaEntrada : r.registro.horaSalida}`, 'ok');
         document.body.classList.add('registro-confirmado');
+        const irPanel = document.getElementById('irPanel');
+        if (irPanel) irPanel.hidden = false;
         if (navigator.vibrate) navigator.vibrate(200);
       } catch (e) { mostrar(e.message || 'No fue posible registrar tu asistencia.', 'error'); }
     }, err => {

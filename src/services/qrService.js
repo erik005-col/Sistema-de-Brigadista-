@@ -71,17 +71,24 @@ async function obtenerCodigoOficial() {
 }
 
 async function validarCodigoQr(codigoRecibido) {
-    if (typeof codigoRecibido !== 'string' || !codigoRecibido.trim() || codigoRecibido.length > 200) {
+    if (typeof codigoRecibido !== 'string' || !codigoRecibido.trim() || codigoRecibido.length > 2000) {
         return { valido: false, mensaje: 'El código QR no fue proporcionado o tiene un formato inválido.' };
     }
 
-    const tokenQr = verificarTokenQr(codigoRecibido.trim());
-    if (!tokenQr) {
-        return { valido: false, mensaje: 'El código QR no es temporal o ya expiró. Escanea nuevamente la pantalla.' };
+    const limpio = codigoRecibido.trim();
+    const esTokenJwt = limpio.split('.').length === 3;
+    const tokenQr = esTokenJwt ? verificarTokenQr(limpio) : null;
+    if (esTokenJwt && !tokenQr) {
+        return { valido: false, mensaje: 'El código QR temporal ya expiró o no es válido. Escanea nuevamente la pantalla.' };
     }
-    const qrRegistrado = await CodigoQRRepo.buscarPorCodigo(tokenQr ? tokenQr.sub : codigoRecibido.trim());
+
+    const qrRegistrado = await CodigoQRRepo.buscarPorCodigo(tokenQr ? tokenQr.sub : limpio);
     if (!qrRegistrado || qrRegistrado.vigente !== true) {
         return { valido: false, mensaje: 'El código QR no está autorizado o fue desactivado.' };
+    }
+
+    if (!tokenQr && qrRegistrado.soloDinamico === true) {
+        return { valido: false, mensaje: 'Esta estación requiere escanear el código QR rotativo en pantalla.' };
     }
 
     if (qrRegistrado.fechaExpiracion) {
@@ -100,7 +107,7 @@ async function validarCodigoQr(codigoRecibido) {
 
     return {
         valido: true,
-        dinamico: true,
+        dinamico: Boolean(tokenQr),
         codigo: qrRegistrado.codigo,
         estacion: qrRegistrado.estacion,
         latitud,

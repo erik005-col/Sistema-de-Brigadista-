@@ -32,8 +32,8 @@ async function cargarPerfil() {
         if (titulo) titulo.textContent = esAsesora ? 'Auditoría de registros' : 'Mi historial de asistencia';
         document.body.classList.add(esAsesora ? 'portal-asesora' : 'portal-brigadista');
         const visibles = esAsesora
-            ? ['tituloNavAsesora', 'navConfiguracionQR', 'navHistorialAdmin']
-            : ['tituloNavBrigadista', 'navAsistencia', 'navMisRegistros'];
+            ? ['tituloNavAsesora', 'navConfiguracionQR', 'navHistorialAdmin', 'navPadronAdmin', 'navFaltasAdmin', 'navDocumentosAdmin']
+            : ['tituloNavBrigadista', 'navAsistencia', 'navMisRegistros', 'navMisFaltas', 'navDocumentosBrig'];
         visibles.forEach(id => { const el = document.getElementById(id); if (el) el.hidden = false; });
         const activo = document.querySelector(esAsesora ? '#navHistorialAdmin a' : '#navMisRegistros a');
         if (activo) activo.classList.add('active');

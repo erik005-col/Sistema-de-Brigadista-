@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil | SIGEB</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/global.css" rel="stylesheet">
+    <link href="/css/tema.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebarMenu">
+            <ul class="sidebar-nav">
+                <li id="navPerfilBrig" hidden><a href="/perfil" class="sidebar-nav-link active">Mi Perfil</a></li>
+                <li id="navAsistencia" hidden><a href="/asistencia" class="sidebar-nav-link">Registro de Asistencia</a></li>
+                <li id="navMisRegistros" hidden><a href="/mi-historial" class="sidebar-nav-link">Mis Registros y Horas</a></li>
+                <li id="navMisFaltas" hidden><a href="/faltas" class="sidebar-nav-link">Mis Faltas</a></li>
+                <li id="navMisDocumentos" hidden><a href="/documentos" class="sidebar-nav-link">Documentos y Evidencias</a></li>
+
+                <li id="navPerfilAdmin" hidden><a href="/perfil" class="sidebar-nav-link active">Mi Perfil</a></li>
+                <li id="navHistorialAdmin" hidden><a href="/historial" class="sidebar-nav-link">Auditoría de Registros</a></li>
+                <li id="navPadronAdmin" hidden><a href="/panel-admin" class="sidebar-nav-link">Padrón de Brigadistas</a></li>
+                <li id="navFaltasAdmin" hidden><a href="/faltas" class="sidebar-nav-link">Control de Faltas</a></li>
+                <li id="navDocumentosAdmin" hidden><a href="/documentos" class="sidebar-nav-link">Documentos y Evidencias</a></li>
+                <li id="navConfiguracionQR" hidden><a href="/configuracion-qr" class="sidebar-nav-link">Punto de Control (QR)</a></li>
+                <li id="navUsuariosAdmin" hidden><a href="/usuarios" class="sidebar-nav-link">Brigadistas</a></li>
+            </ul>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2 class="topbar-title">Mi Perfil</h2>
+                </div>
+            </header>
+
+            <main class="container-fluid px-3 px-md-4 py-4">
+                <div class="tarjeta-sigeb" style="max-width: 540px;">
+                    <div class="tarjeta-header-sigeb">
+                        <h3 id="perfilRolTitulo">Datos de la cuenta</h3>
+                    </div>
+                    <form id="formPerfil">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" id="lblIdentificador">Usuario</label>
+                            <input type="text" id="perfilIdentificador" class="form-control" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label for="perfilNombre" class="form-label small fw-bold">Nombre completo</label>
+                            <input type="text" id="perfilNombre" class="form-control" maxlength="150" required>
+                        </div>
+                        <div class="mb-3" id="grupoCargo" hidden>
+                            <label for="perfilCargo" class="form-label small fw-bold">Cargo</label>
+                            <input type="text" id="perfilCargo" class="form-control" maxlength="120">
+                        </div>
+                        <div class="mb-3" id="grupoCarrera" hidden>
+                            <label for="perfilCarrera" class="form-label small fw-bold">Carrera</label>
+                            <input type="text" id="perfilCarrera" class="form-control" maxlength="160">
+                        </div>
+                        <div class="mb-3" id="grupoHorasBrig" hidden>
+                            <label class="form-label small fw-bold">Horas acumuladas</label>
+                            <input type="text" id="perfilHoras" class="form-control" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label for="perfilPassword" class="form-label small fw-bold">Nueva contraseña <span class="text-muted fw-normal">(opcional)</span></label>
+                            <input type="password" id="perfilPassword" class="form-control" minlength="4" maxlength="200" autocomplete="new-password" placeholder="Dejar vacío para no cambiar">
+                        </div>
+                        <div id="mensajePerfil" class="small fw-semibold mb-2"></div>
+                        <button type="submit" id="btnGuardarPerfil" class="btn btn-sigeb-primario">Guardar cambios</button>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="/js/sesion.js"></script>
+    <script src="/js/perfil.js"></script>
+</body>
+</html>

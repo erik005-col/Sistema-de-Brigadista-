@@ -47,9 +47,15 @@ async function procesarLogin(e) {
             alerta.className = 'alert alert-success py-2 small text-center mb-3';
             alerta.textContent = 'Acceso concedido. Redirigiendo a su panel...';
 
+            const params = new URLSearchParams(window.location.search);
+            const nextUrl = params.get('next');
+            const destinoSeguro = nextUrl && nextUrl.startsWith('/') && !nextUrl.startsWith('//')
+                ? nextUrl
+                : datos.redireccion;
+
             setTimeout(() => {
-                window.location.href = datos.redireccion;
-            }, 600);
+                window.location.href = destinoSeguro;
+            }, 500);
         } else {
             alerta.className = 'alert alert-danger py-2 small text-center mb-3';
             alerta.textContent = datos.mensaje || 'Error al iniciar sesión.';

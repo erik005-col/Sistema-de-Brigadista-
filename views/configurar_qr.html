@@ -31,6 +31,10 @@
                 <li class="nav-section-title">Módulos de Gestión</li>
                 <li id="navConfiguracionQR"><a href="/configuracion-qr" class="sidebar-nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Punto de Control (QR)</span></a></li>
                 <li id="navHistorialAdmin"><a href="/historial" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Auditoría de Registros</span></a></li>
+                <li><a href="/panel-admin" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span>Padrón de Brigadistas</span></a></li>
+                <li><a href="/faltas" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span>Control de Faltas</span></a></li>
+                <li><a href="/documentos" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg><span>Documentos y Evidencias</span></a></li>
+                <li><a href="/usuarios" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Brigadistas</span></a></li>
             </ul>
 
             <div class="sidebar-user">
@@ -164,6 +168,24 @@
 
         </div>
 
+    </div>
+
+    <!-- Modal de confirmación y contenedor de notificaciones -->
+    <div id="toastContenedorQR" style="position:fixed;top:1rem;right:1rem;z-index:9999;min-width:280px;"></div>
+    <div class="modal fade" id="modalConfirmacionQR" tabindex="-1" aria-labelledby="modalConfirmacionQRTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:14px;border:1px solid #e3e8ef;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold fs-6" id="modalConfirmacionQRTitulo">Confirmar acción</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body text-muted small" id="modalConfirmacionQRMensaje"></div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-sm btn-sigeb-secundario" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-sm btn-sigeb-primario" id="btnConfirmarAccionQR">Confirmar</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Scripts Modulares -->

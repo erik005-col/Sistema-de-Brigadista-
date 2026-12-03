@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: sigeb-uas
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SIGEB_QR_SECRET
+        generateValue: true
+      - key: SIGEB_SESSION_SECRET
+        generateValue: true
+      - key: SIGEB_REQUIRE_MONGO
+        value: "false"
+      - key: MONGO_URI
+        sync: false
+      - key: SIGEB_USERS_JSON
+        sync: false

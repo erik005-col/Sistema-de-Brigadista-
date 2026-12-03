@@ -8,5 +8,9 @@ router.get('/estado/me', requerirAutenticacion(['BRIGADISTA']), asistenciaContro
 router.get('/mi-historial', requerirAutenticacion(['BRIGADISTA']), asistenciaController.obtenerHistorialPropio);
 router.get('/historial', requerirAutenticacion(['ASESORA']), asistenciaController.obtenerHistorial);
 router.get('/brigadistas', requerirAutenticacion(['ASESORA']), asistenciaController.listarBrigadistas);
+router.get('/config-horas', requerirAutenticacion(['ASESORA', 'BRIGADISTA']), asistenciaController.obtenerConfigHoras);
+router.put('/config-horas', requerirAutenticacion(['ASESORA']), asistenciaController.actualizarConfigHoras);
+router.get('/discrepancias', requerirAutenticacion(['ASESORA']), asistenciaController.listarDiscrepancias);
+router.put('/discrepancias/:id/revisar', requerirAutenticacion(['ASESORA']), asistenciaController.revisarDiscrepancia);
 
 module.exports = router;

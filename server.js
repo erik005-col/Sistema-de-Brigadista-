@@ -10,11 +10,14 @@ const asistenciaRoutes = require('./src/routes/asistenciaRoutes');
 const qrRoutes = require('./src/routes/qrRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 const usuariosRoutes = require('./src/routes/usuariosRoutes');
+const faltasRoutes = require('./src/routes/faltasRoutes');
+const documentosRoutes = require('./src/routes/documentosRoutes');
 const { requerirAutenticacion } = require('./src/middlewares/authMiddleware');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -44,6 +47,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/usuarios', exigirBaseDeDatosPersistente, usuariosRoutes);
 app.use('/api/asistencia', exigirBaseDeDatosPersistente, asistenciaRoutes);
 app.use('/api/qr', exigirBaseDeDatosPersistente, qrRoutes);
+app.use('/api/faltas', exigirBaseDeDatosPersistente, faltasRoutes);
+app.use('/api/documentos', documentosRoutes);
 
 app.get('/health', (req, res) => {
     const baseDatosConectada = mongoose.connection.readyState === 1;
@@ -56,21 +61,25 @@ app.get('/health', (req, res) => {
     });
 });
 
-// --- RUTAS PÚBLICAS SIN AUTENTICACIÓN (PARA MOSTRAR EL AVANCE) ---
+// --- RUTAS DE VISTAS PROTEGIDAS POR ROL ---
 
-app.get('/', (req, res) => res.redirect('/asistencia'));
+app.get('/', (req, res) => res.redirect('/login'));
 
 app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'views', 'login.html')));
 
-app.get('/asistencia', (req, res) => {
+app.get('/perfil', requerirAutenticacion(['ASESORA', 'BRIGADISTA']), (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'perfil.html'));
+});
+
+app.get('/asistencia', requerirAutenticacion(['BRIGADISTA']), (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'asistencia.html'));
 });
 
-app.get('/configuracion-qr', (req, res) => {
+app.get('/configuracion-qr', requerirAutenticacion(['ASESORA']), (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'configurar_qr.html'));
 });
 
-app.get('/historial', (req, res) => {
+app.get('/historial', requerirAutenticacion(['ASESORA']), (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'historial.html'));
 });
 
@@ -78,7 +87,19 @@ app.get('/usuarios', requerirAutenticacion(['ASESORA']), (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'usuarios.html'));
 });
 
-app.get('/mi-historial', (req, res) => {
+app.get('/panel-admin', requerirAutenticacion(['ASESORA']), (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'panel_admin.html'));
+});
+
+app.get('/faltas', requerirAutenticacion(['ASESORA', 'BRIGADISTA']), (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'faltas.html'));
+});
+
+app.get('/documentos', requerirAutenticacion(['ASESORA', 'BRIGADISTA']), (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'documentos.html'));
+});
+
+app.get('/mi-historial', requerirAutenticacion(['BRIGADISTA']), (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'historial.html'));
 });
 

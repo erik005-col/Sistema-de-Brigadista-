@@ -3,55 +3,182 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Altas de brigadistas | SIGEB</title>
+    <title>Brigadistas | SIGEB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="/css/global.css" rel="stylesheet">
     <link href="/css/historial.css" rel="stylesheet">
     <link href="/css/tema.css" rel="stylesheet">
     <style>
-        .panel-bienvenida{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;margin-bottom:1.35rem;padding:1.35rem 1.5rem;border:1px solid #dfe7f2;border-radius:16px;background:linear-gradient(110deg,#fff 0%,#f4f8ff 100%)}.panel-bienvenida h1{margin:.2rem 0 .3rem;color:var(--sigeb-primary);font-size:1.6rem;font-weight:800}.panel-bienvenida p:not(.panel-kicker){margin:0;color:var(--sigeb-text-muted);font-size:.84rem}.panel-kicker{margin:0;color:#61728b;font-size:.65rem;font-weight:800;letter-spacing:.09em}.alta-layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.5fr);gap:1.25rem;align-items:start}.alta-card{padding:1.35rem;border:1px solid var(--sigeb-card-border);border-radius:14px;background:#fff;box-shadow:var(--sigeb-shadow)}.alta-card h2{font-size:1rem;font-weight:800;color:var(--sigeb-primary)}.alta-intro{color:var(--sigeb-text-muted);font-size:.8rem}.alta-status{min-height:1.5rem;font-size:.8rem;font-weight:650}.tabla-usuarios th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#64748b;background:#f5f7fb}.tabla-usuarios td{font-size:.82rem;vertical-align:middle}.badge-activo{padding:.3rem .55rem;border-radius:30px;background:#e7f7ed;color:#166534;font-size:.7rem;font-weight:750}.usuario-ayuda{padding:.8rem;border-radius:10px;background:#f4f7fb;color:#52647e;font-size:.75rem;line-height:1.5}.usuario-ayuda strong{color:#183658}@media(max-width:991.98px){.alta-layout{grid-template-columns:1fr}}
+        .alta-layout{display:grid;grid-template-columns:minmax(290px,.85fr) minmax(0,1.65fr);gap:1.25rem;align-items:start}
+        .alta-card{padding:1.35rem;border:1px solid var(--sigeb-card-border);border-radius:12px;background:#fff;box-shadow:var(--sigeb-shadow)}
+        .alta-card h2{font-size:.98rem;font-weight:800;color:var(--sigeb-primary);margin-bottom:.35rem}
+        .alta-intro{color:var(--sigeb-text-muted);font-size:.8rem}
+        .alta-status{min-height:1.4rem;font-size:.8rem;font-weight:600}
+        .tabla-usuarios th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#4b5d76;background:#f3f6fa;padding:.7rem .85rem}
+        .tabla-usuarios td{font-size:.82rem;vertical-align:middle;padding:.7rem .85rem}
+        .badge-activo{display:inline-block;padding:.22rem .55rem;border-radius:99px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:.68rem;font-weight:700}
+        .badge-baja{display:inline-block;padding:.22rem .55rem;border-radius:99px;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;font-size:.68rem;font-weight:700}
+        .usuario-ayuda{padding:.75rem;border-radius:8px;background:#f8fafc;border:1px solid #e3e8ef;color:#52647e;font-size:.75rem;line-height:1.5}
+        .btn-accion-abc{font-size:.72rem;padding:.24rem .55rem;border-radius:7px}
+        @media(max-width:991.98px){.alta-layout{grid-template-columns:1fr}}
     </style>
 </head>
 <body class="portal-asesora">
 <div class="app-layout">
     <aside class="sidebar" id="sidebarMenu">
-        <div class="sidebar-brand"><div class="brand-badge">S</div><div class="brand-text"><h1>SIGEB</h1><span>Gestión institucional</span></div></div>
+        <div class="sidebar-brand">
+            <div class="brand-badge">S</div>
+            <div class="brand-text">
+                <h1>SIGEB <span class="chip-uas">UAS</span></h1>
+                <span>Servicio Social · Ejido RFM</span>
+            </div>
+        </div>
         <ul class="sidebar-nav">
             <li class="nav-section-title">Módulos de Gestión</li>
-            <li><a href="/configuracion-qr" class="sidebar-nav-link"><span>Punto de Control (QR)</span></a></li>
-            <li><a href="/historial" class="sidebar-nav-link"><span>Auditoría de Registros</span></a></li>
-            <li><a href="/usuarios" class="sidebar-nav-link active" aria-current="page"><span>Altas de Brigadistas</span></a></li>
+            <li><a href="/historial" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Auditoría de Registros</span></a></li>
+            <li><a href="/panel-admin" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span>Padrón de Brigadistas</span></a></li>
+            <li><a href="/faltas" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span>Control de Faltas</span></a></li>
+            <li><a href="/documentos" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg><span>Documentos y Evidencias</span></a></li>
+            <li><a href="/configuracion-qr" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Punto de Control (QR)</span></a></li>
+            <li><a href="/usuarios" class="sidebar-nav-link active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Brigadistas</span></a></li>
         </ul>
-        <div class="sidebar-user"><div class="user-avatar-initials" id="avatarUsuario">--</div><div class="user-info-text"><p class="user-name" id="nombreUsuario">Asesora</p><p class="user-role">Administración</p></div></div>
-        <a href="#" id="btnCerrarSesionSidebar" class="sidebar-logout"><span>Cerrar sesión</span></a>
+        <div class="sidebar-user">
+            <div class="user-avatar-initials" id="avatarUsuario">--</div>
+            <div class="user-info-text">
+                <p class="user-name" id="nombreUsuario">Asesora</p>
+                <p class="user-role">Administración</p>
+            </div>
+        </div>
+        <a href="#" id="btnCerrarSesionSidebar" class="sidebar-logout" aria-label="Cerrar sesión">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Cerrar Sesión</span>
+        </a>
     </aside>
+
     <div class="main-wrapper">
-        <header class="topbar"><div class="topbar-left"><button type="button" class="btn-sidebar-toggle" id="btnToggleSidebar" aria-label="Abrir menú">☰</button><div><h2 class="topbar-title">Altas de brigadistas</h2><span class="topbar-subtitle">Cuentas de acceso al registro de asistencia</span></div></div></header>
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="btn-sidebar-toggle" id="btnToggleSidebar" aria-label="Abrir menú">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div>
+                    <h2 class="topbar-title">Brigadistas</h2>
+                </div>
+            </div>
+        </header>
+
         <main class="container-fluid px-3 px-md-4 py-4">
-            <section class="panel-bienvenida mb-4"><div><p class="panel-kicker">GESTIÓN DE CUENTAS</p><h1>Agregar brigadistas</h1><p>Crea una cuenta personal para que cada brigadista pueda iniciar sesión y registrar su asistencia.</p></div></section>
+            <div id="toastContenedorUsuarios" style="position:fixed;top:1rem;right:1rem;z-index:9999;min-width:280px;"></div>
+
             <div class="alta-layout">
+                <!-- Alta de brigadista -->
                 <section class="alta-card" aria-labelledby="tituloFormularioAlta">
-                    <h2 id="tituloFormularioAlta">Nueva cuenta</h2>
-                    <p class="alta-intro">La matrícula será el usuario de acceso. La contraseña debe tener al menos 10 caracteres.</p>
+                    <h2 id="tituloFormularioAlta">Alta de brigadista</h2>
                     <form id="formAltaBrigadista" autocomplete="off">
                         <div class="mb-3"><label for="nombreCompleto" class="form-label small fw-bold">Nombre completo</label><input id="nombreCompleto" name="nombreCompleto" class="form-control" maxlength="150" required></div>
-                        <div class="mb-3"><label for="matricula" class="form-label small fw-bold">Matrícula</label><input id="matricula" name="matricula" class="form-control" maxlength="30" autocomplete="off" required><div class="form-text">Se usará para iniciar sesión.</div></div>
-                        <div class="mb-3"><label for="carrera" class="form-label small fw-bold">Carrera <span class="text-muted fw-normal">(opcional)</span></label><input id="carrera" name="carrera" class="form-control" maxlength="160"></div>
-                        <div class="mb-3"><label for="password" class="form-label small fw-bold">Contraseña inicial</label><input id="password" name="password" type="password" class="form-control" minlength="10" maxlength="200" autocomplete="new-password" required></div>
+                        <div class="mb-3"><label for="matricula" class="form-label small fw-bold">Matrícula</label><input id="matricula" name="matricula" class="form-control" maxlength="30" autocomplete="off" required></div>
+                        <div class="mb-3"><label for="carrera" class="form-label small fw-bold">Carrera</label><input id="carrera" name="carrera" class="form-control" maxlength="160"></div>
+                        <div class="mb-3"><label for="password" class="form-label small fw-bold">Contraseña</label><input id="password" name="password" type="password" class="form-control" minlength="4" maxlength="200" autocomplete="new-password" required></div>
                         <div id="mensajeAlta" class="alta-status" role="status" aria-live="polite"></div>
-                        <button id="btnCrearUsuario" type="submit" class="btn-sigeb-primario w-100">Crear cuenta</button>
+                        <button id="btnCrearUsuario" type="submit" class="btn-sigeb-primario w-100">Dar de alta</button>
                     </form>
-                    <div class="usuario-ayuda mt-3">Entrega la contraseña inicial directamente al brigadista. La contraseña se almacena cifrada y no aparece en la lista.</div>
                 </section>
+
+                <!-- Listado + Bajas y Cambios -->
                 <section class="alta-card" aria-labelledby="tituloListaUsuarios">
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3"><div><h2 id="tituloListaUsuarios" class="mb-1">Cuentas registradas</h2><p class="alta-intro mb-0">Solo se muestran datos de acceso y estado de la cuenta.</p></div><button id="btnActualizarUsuarios" class="btn btn-sm btn-sigeb-secundario" type="button">Actualizar</button></div>
-                    <div id="estadoListaUsuarios" class="alta-status text-muted" role="status" aria-live="polite">Cargando cuentas…</div>
-                    <div class="table-responsive"><table class="table table-hover tabla-usuarios mb-0"><thead><tr><th>Brigadista</th><th>Matrícula / usuario</th><th>Estado</th></tr></thead><tbody id="listaUsuarios"></tbody></table></div>
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                        <div>
+                            <h2 id="tituloListaUsuarios" class="mb-0">Cuentas registradas</h2>
+                            <div id="estadoListaUsuarios" class="alta-status text-muted" role="status" aria-live="polite">Cargando cuentas…</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="filtroUsuarios" class="form-control form-control-sm" placeholder="Buscar nombre o matrícula…" style="max-width:210px">
+                            <button id="btnActualizarUsuarios" class="btn btn-sm btn-sigeb-secundario" type="button">Actualizar</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover tabla-usuarios mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Brigadista</th>
+                                    <th>Matrícula</th>
+                                    <th>Estado</th>
+                                    <th class="text-end">Acciones (ABC)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaUsuarios"></tbody>
+                        </table>
+                    </div>
                 </section>
             </div>
         </main>
+
+        <footer class="footer-sistema">
+            <span>SIGEB · Universidad Autónoma de Sinaloa</span>
+            <span>Ejido Ricardo Flores Magón · Ciclo 2026–2027</span>
+        </footer>
     </div>
 </div>
+
+<!-- Modal Editar Brigadista (Cambios) -->
+<div class="modal fade" id="modalEditarBrigadista" tabindex="-1" aria-labelledby="modalEditarTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px;border:1px solid #e3e8ef;">
+            <form id="formEditarBrigadista">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold fs-6" id="modalEditarTitulo">Editar brigadista</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editMatricula">
+                    <div class="mb-3">
+                        <label for="editMatriculaVisible" class="form-label small fw-bold">Matrícula</label>
+                        <input type="text" id="editMatriculaVisible" class="form-control" maxlength="30" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editNombre" class="form-label small fw-bold">Nombre completo</label>
+                        <input type="text" id="editNombre" class="form-control" maxlength="150" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editCarrera" class="form-label small fw-bold">Carrera</label>
+                        <input type="text" id="editCarrera" class="form-control" maxlength="160">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editPassword" class="form-label small fw-bold">Nueva contraseña <span class="text-muted fw-normal">(opcional)</span></label>
+                        <input type="password" id="editPassword" class="form-control" minlength="4" maxlength="200" autocomplete="new-password" placeholder="Dejar vacío para no cambiar">
+                    </div>
+                    <div id="mensajeEditar" class="alta-status"></div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-sm btn-sigeb-secundario" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" id="btnGuardarEdicion" class="btn btn-sm btn-sigeb-primario">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmar Baja / Reactivación -->
+<div class="modal fade" id="modalConfirmarEstado" tabindex="-1" aria-labelledby="modalEstadoTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px;border:1px solid #e3e8ef;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold fs-6" id="modalEstadoTitulo">Confirmar acción</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body text-muted small" id="modalEstadoMensaje"></div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-sm btn-sigeb-secundario" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btnConfirmarCambioEstado">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/sesion.js"></script>
 <script src="/js/usuarios.js"></script>
 </body>

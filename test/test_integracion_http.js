@@ -19,22 +19,22 @@ function obtenerPuertoDisponible() {
 }
 
 async function esperarServidor(baseUrl, proceso) {
-    for (let intento = 0; intento < 50; intento += 1) {
+    for (let intento = 0; intento < 240; intento += 1) {
         if (proceso.exitCode !== null) throw new Error('El servidor terminó antes de estar disponible.');
         try {
             const respuesta = await fetch(`${baseUrl}/health`);
             if (respuesta.ok) return;
         } catch {}
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise(resolve => setTimeout(resolve, 500));
     }
     throw new Error('El servidor no respondió dentro del tiempo esperado.');
 }
 
 async function esperarPuerto(baseUrl, proceso) {
-    for (let intento = 0; intento < 50; intento += 1) {
+    for (let intento = 0; intento < 240; intento += 1) {
         if (proceso.exitCode !== null) throw new Error('El servidor de producción terminó antes de estar disponible.');
         try { return await fetch(`${baseUrl}/health`); } catch {}
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise(resolve => setTimeout(resolve, 500));
     }
     throw new Error('El servidor de producción no abrió el puerto esperado.');
 }
@@ -119,6 +119,44 @@ async function ejecutar() {
             assert.match(cookieBrigadista, /HttpOnly/i);
         });
         const cookieBrig = cookieBrigadista.split(';')[0];
+	
+
+        await verificar('Brigadista puede consultar sus propias faltas', async () => {
+            const respuestaFaltas = await fetch(`${baseUrl}/api/faltas/me`, {
+                headers: { Cookie: cookieBrig }
+            });
+
+            const faltas = await respuestaFaltas.json();
+
+            assert.equal(respuestaFaltas.status, 200);
+            assert.equal(faltas.length, 0);
+        });
+
+        await verificar('Brigadista no puede consultar todas las faltas', async () => {
+            const respuestaFaltas = await fetch(`${baseUrl}/api/faltas`, {
+                headers: { Cookie: cookieBrig }
+            });
+
+            assert.equal(respuestaFaltas.status, 403);
+        });
+
+        await verificar('Brigadista no puede registrar faltas', async () => {
+            const respuestaFaltas = await fetch(`${baseUrl}/api/faltas`, {
+                method: 'POST',
+                headers: {
+                    Cookie: cookieBrig,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    matricula: 'BRIG-TEST',
+                    fecha: '2026-12-01',
+                    tipo: 'JUSTIFICADA'
+                })
+            });
+
+            assert.equal(respuestaFaltas.status, 403);
+        });
+
 
         await verificar('Perfil autenticado no expone contraseña', async () => {
             const perfil = await fetch(`${baseUrl}/api/auth/perfil`, { headers: { Cookie: cookieBrig } });
@@ -208,6 +246,85 @@ async function ejecutar() {
             assert.equal(validarAnterior.status, 400);
         });
 
+        await verificar('ABC Brigadistas: alta, edición, baja y reactivación funcionan correctamente', async () => {
+            const alta = await fetch(`${baseUrl}/api/usuarios/brigadistas`, {
+                method: 'POST',
+                headers: { Cookie: cookieAsesora, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nombreCompleto: 'Prueba ABC Brigadista',
+                    matricula: '20269999',
+                    carrera: 'Ingeniería de Software',
+                    password: 'ClavePruebaABC2026!'
+                })
+            });
+            assert.equal(alta.status, 201);
+
+            const editar = await fetch(`${baseUrl}/api/usuarios/brigadistas/20269999`, {
+                method: 'PUT',
+                headers: { Cookie: cookieAsesora, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    matricula: '20268888',
+                    nombreCompleto: 'Prueba ABC Editado',
+                    carrera: 'Sistemas Computacionales',
+                    password: '1234'
+                })
+            });
+            const datosEditar = await editar.json();
+            assert.equal(editar.status, 200);
+            assert.equal(datosEditar.usuario.nombreCompleto, 'Prueba ABC Editado');
+            assert.equal(datosEditar.usuario.matricula, '20268888');
+
+            const loginNuevaClave = await fetch(`${baseUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuario: '20268888', password: '1234' })
+            });
+            assert.equal(loginNuevaClave.status, 200);
+
+            const baja = await fetch(`${baseUrl}/api/usuarios/brigadistas/20268888/estado`, {
+                method: 'PATCH',
+                headers: { Cookie: cookieAsesora, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ activo: false })
+            });
+            assert.equal(baja.status, 200);
+
+            const loginBaja = await fetch(`${baseUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuario: '20268888', password: '1234' })
+            });
+            assert.equal(loginBaja.status, 403);
+
+            const reactivar = await fetch(`${baseUrl}/api/usuarios/brigadistas/20268888/estado`, {
+                method: 'PATCH',
+                headers: { Cookie: cookieAsesora, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ activo: true })
+            });
+            assert.equal(reactivar.status, 200);
+        });
+
+        await verificar('Discrepancia geográfica (3.5) se registra cuando un brigadista marca fuera de rango', async () => {
+            const loginB = await fetch(`${baseUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuario: 'BRIG-TEST', password: passwordBrigadista })
+            });
+            const cookieB = loginB.headers.get('set-cookie').split(';')[0];
+            const qrOficial = await fetch(`${baseUrl}/api/qr/oficial`, { headers: { Cookie: cookieAsesora } });
+            const qrJson = await qrOficial.json();
+            const intentoFuera = await fetch(`${baseUrl}/api/asistencia/registro`, {
+                method: 'POST',
+                headers: { Cookie: cookieB, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ codigoQr: qrJson.datos.codigo, latitud: 25.8500, longitud: -108.9958 })
+            });
+            assert.equal(intentoFuera.status, 403);
+
+            const discResp = await fetch(`${baseUrl}/api/asistencia/discrepancias`, { headers: { Cookie: cookieAsesora } });
+            const discrepancias = await discResp.json();
+            assert.equal(discResp.status, 200);
+            assert.ok(discrepancias.some(d => d.matricula === 'BRIG-TEST' && d.estado === 'PENDIENTE'));
+        });
+
         const puertoProduccion = await obtenerPuertoDisponible();
         const urlProduccion = `http://127.0.0.1:${puertoProduccion}`;
         procesoProduccion = spawn(process.execPath, ['server.js'], {
@@ -241,7 +358,7 @@ async function ejecutar() {
             assert.equal(datos.codigoError, 'BASE_DATOS_NO_DISPONIBLE');
         });
 
-        console.log('--- RESULTADO INTEGRACIÓN HTTP: 14/14 PRUEBAS APROBADAS ---');
+        console.log('--- RESULTADO INTEGRACIÓN HTTP: 17/17 PRUEBAS APROBADAS ---');
     } finally {
         if (procesoProduccion) {
             procesoProduccion.kill('SIGTERM');

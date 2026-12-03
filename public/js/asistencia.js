@@ -85,7 +85,7 @@ async function cargarDatosBrigadistaAutenticado() {
         if (bienvenida) bienvenida.textContent = usuario.nombreCompleto.trim().split(/\s+/)[0];
 
         if (usuario.rol !== 'BRIGADISTA') {
-            window.location.href = '/panel-asesora';
+            window.location.href = '/historial';
             return false;
         }
 

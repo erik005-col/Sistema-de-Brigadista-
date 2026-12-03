@@ -3,40 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123c31">
+  <meta name="theme-color" content="#0b1a30">
   <title>Punto de asistencia | SIGEB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f1f5f2;color:#163a30;font:16px system-ui,sans-serif}.panel{width:min(92vw,620px);padding:36px 24px;text-align:center;background:#fff;border-radius:24px;box-shadow:0 16px 48px #183b3018}h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,2.5rem)}p{color:#52665e}#qr{width:280px;height:280px;margin:26px auto;display:grid;place-items:center}#qr canvas,#qr img{max-width:100%;height:auto}.estado{min-height:2em;font-weight:650}.fuera{color:#a13d2d}.nota{font-size:.9rem}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f8fb;color:#0b1a30;font-family:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;padding:16px}
+    .panel{width:min(94vw,560px);padding:32px 28px;text-align:center;background:#fff;border:1px solid #e3e8ef;border-radius:18px;box-shadow:0 12px 32px rgba(11,26,48,.08)}
+    .marca{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;padding:5px 12px;border-radius:99px;background:#eef2ff;color:#0b1a30;font-size:.75rem;font-weight:800;letter-spacing:.04em}
+    .marca-badge{width:22px;height:22px;border-radius:6px;background:#0b1a30;color:#fff;display:inline-grid;place-items:center;font-size:.72rem}
+    h1{margin:0 0 6px;font-size:clamp(1.45rem,4.5vw,2rem);font-weight:800;color:#0b1a30;letter-spacing:-.02em}
+    p{color:#52647e;margin:0}
+    #estacion{font-size:.95rem;font-weight:600;color:#2f6fe0;margin-top:4px}
+    #qr{width:280px;height:280px;margin:24px auto;padding:12px;border:1px solid #e3e8ef;border-radius:14px;background:#fff;display:grid;place-items:center}
+    #qr canvas,#qr img{max-width:100%;height:auto}
+    .estado{min-height:1.8em;font-weight:700;font-size:.9rem;color:#059669}
+    .fuera{color:#dc2626}
+    .nota{font-size:.82rem;margin-top:8px;color:#64748b}
   </style>
 </head>
-<body><main class="panel"><h1>SIGEB · Registro de asistencia</h1><p id="estacion">Conectando con el servidor…</p><div id="qr" aria-label="Código QR temporal"></div><div id="estado" class="estado" role="status" aria-live="polite">Conectando con el servidor…</div><p class="nota">El código se actualiza automáticamente. Escanéalo desde tu teléfono.</p></main>
-<script>
-const qr = document.getElementById('qr');
-const estado = document.getElementById('estado');
-const estacion = document.getElementById('estacion');
-let timer;
-function ocultar(mensaje) { qr.replaceChildren(); estado.textContent = mensaje; estado.classList.add('fuera'); }
-async function actualizar() {
-  clearTimeout(timer);
-  ocultar('Reconectando con el servidor…');
-  try {
-    const respuesta = await fetch('/api/qr/generar', { cache: 'no-store' });
-    const datos = await respuesta.json();
-    if (!respuesta.ok || !datos.exito || !datos.token) throw new Error();
-    const url = new URL('/marcar', location.origin);
-    url.searchParams.set('qr', datos.token);
-    new QRCode(qr, { text: url.toString(), width: 280, height: 280, colorDark: '#123c31', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
-    estacion.textContent = datos.estacion || 'Punto de control';
-    estado.textContent = 'Código vigente · se actualizará en 20 segundos';
-    estado.classList.remove('fuera');
-    timer = setTimeout(actualizar, 20000);
-  } catch {
-    ocultar('Reconectando con el servidor…');
-    timer = setTimeout(actualizar, 3000);
-  }
-}
-window.addEventListener('offline', () => { clearTimeout(timer); ocultar('Reconectando con el servidor…'); });
-window.addEventListener('online', actualizar);
-actualizar();
-</script></body></html>
+<body>
+  <main class="panel">
+    <div class="marca"><span class="marca-badge">S</span> SIGEB · SERVICIO SOCIAL UAS</div>
+    <h1>Punto de Asistencia</h1>
+    <p id="estacion">Conectando con el servidor…</p>
+    <div id="qr" aria-label="Código QR temporal"></div>
+    <div id="estado" class="estado" role="status" aria-live="polite">Conectando con el servidor…</div>
+    <p class="nota">El código se actualiza automáticamente. Escanéalo desde tu teléfono para registrar entrada o salida.</p>
+  </main>
+  <script>
+    const qr = document.getElementById('qr');
+    const estado = document.getElementById('estado');
+    const estacion = document.getElementById('estacion');
+    let timer;
+    function ocultar(mensaje) { qr.replaceChildren(); estado.textContent = mensaje; estado.classList.add('fuera'); }
+    async function actualizar() {
+      clearTimeout(timer);
+      ocultar('Reconectando con el servidor…');
+      try {
+        const respuesta = await fetch('/api/qr/generar', { cache: 'no-store' });
+        const datos = await respuesta.json();
+        if (!respuesta.ok || !datos.exito || !datos.token) throw new Error();
+        const url = new URL('/marcar', location.origin);
+        url.searchParams.set('qr', datos.token);
+        qr.replaceChildren();
+        new QRCode(qr, { text: url.toString(), width: 256, height: 256, colorDark: '#0b1a30', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+        estacion.textContent = datos.estacion || 'Punto de control';
+        estado.textContent = 'Código vigente · se actualizará en 20 segundos';
+        estado.classList.remove('fuera');
+        timer = setTimeout(actualizar, 20000);
+      } catch {
+        ocultar('Reconectando con el servidor…');
+        timer = setTimeout(actualizar, 3000);
+      }
+    }
+    window.addEventListener('offline', () => { clearTimeout(timer); ocultar('Sin conexión. Esperando red…'); });
+    window.addEventListener('online', actualizar);
+    actualizar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGEB - Documentos y Evidencias</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/global.css" rel="stylesheet">
+    <link href="/css/tema.css" rel="stylesheet">
+    <style>
+        .badge-doc { display: inline-block; padding: .22rem .6rem; border-radius: 99px; font-size: .68rem; font-weight: 700; }
+        .badge-doc-pendiente { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .badge-doc-aprobado  { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .badge-doc-rechazado { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .tabla-docs th { background: #f3f6fa; color: #4b5d76; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding: .75rem 1rem; }
+        .tabla-docs td { font-size: .82rem; padding: .75rem 1rem; vertical-align: middle; }
+        .doc-layout { display: grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1.55fr); gap: 1.25rem; align-items: start; }
+        .doc-layout.solo-revision { grid-template-columns: 1fr; }
+        @media (max-width: 991.98px) { .doc-layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div class="app-layout">
+
+        <!-- Barra Lateral -->
+        <aside class="sidebar" id="sidebarMenu">
+            <div class="sidebar-brand">
+                <div class="brand-badge">S</div>
+                <div class="brand-text">
+                    <h1>SIGEB <span class="chip-uas">UAS</span></h1>
+                    <span id="subtituloMarca">Servicio Social · Ejido RFM</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-nav">
+                <li class="nav-section-title" id="tituloNavBrigadista" hidden>Mi Servicio Social</li>
+                <li id="navAsistencia" hidden><a href="/asistencia" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Registro de Asistencia</span></a></li>
+                <li id="navMisRegistros" hidden><a href="/mi-historial" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Mis Registros y Horas</span></a></li>
+                <li id="navMisFaltas" hidden><a href="/faltas" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Mis Faltas</span></a></li>
+                <li id="navMisDocumentos" hidden><a href="/documentos" class="sidebar-nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg><span>Documentos y Evidencias</span></a></li>
+
+                <li class="nav-section-title" id="tituloNavAsesora" hidden>Módulos de Gestión</li>
+                <li id="navHistorialAdmin" hidden><a href="/historial" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Auditoría de Registros</span></a></li>
+                <li id="navPadronAdmin" hidden><a href="/panel-admin" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span>Padrón de Brigadistas</span></a></li>
+                <li id="navFaltasAdmin" hidden><a href="/faltas" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Control de Faltas</span></a></li>
+                <li id="navDocumentosAdmin" hidden><a href="/documentos" class="sidebar-nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg><span>Documentos y Evidencias</span></a></li>
+                <li id="navConfiguracionQR" hidden><a href="/configuracion-qr" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Punto de Control (QR)</span></a></li>
+                <li id="navUsuariosAdmin" hidden><a href="/usuarios" class="sidebar-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Altas de Brigadistas</span></a></li>
+            </ul>
+
+            <div class="sidebar-user">
+                <div class="user-avatar-initials" id="avatarUsuario">--</div>
+                <div class="user-info-text">
+                    <p class="user-name" id="nombreUsuario">Cargando…</p>
+                    <p class="user-role" id="rolUsuario">Usuario</p>
+                </div>
+            </div>
+            <a href="#" id="btnCerrarSesionSidebar" class="sidebar-logout" aria-label="Cerrar sesión">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Cerrar Sesión</span>
+            </a>
+        </aside>
+
+        <!-- Contenido principal -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="btn-sidebar-toggle" id="btnToggleSidebar" aria-label="Abrir menú">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div>
+                        <h2 class="topbar-title">Documentos y Evidencias</h2>
+                        <p class="topbar-subtitle mb-0">Justificantes, reportes mensuales y evidencias de servicio social</p>
+                    </div>
+                </div>
+            </header>
+
+            <main class="container-fluid px-3 px-md-4 py-4">
+                <div id="toastContenedorDocs" style="position:fixed;top:1rem;right:1rem;z-index:9999;min-width:280px;"></div>
+
+                <div class="doc-layout" id="docLayout">
+                    <!-- Subir documento (solo brigadista) -->
+                    <section class="tarjeta-sigeb" id="tarjetaSubirDoc" hidden>
+                        <div class="tarjeta-header-sigeb">
+                            <h3>Subir documento</h3>
+                        </div>
+                        <form id="formSubirDoc" novalidate>
+                            <div class="mb-3">
+                                <label for="docTipo" class="form-label small fw-bold">Tipo de documento</label>
+                                <select id="docTipo" name="tipo" class="form-select" required>
+                                    <option value="EVIDENCIA">Evidencia de actividad</option>
+                                    <option value="JUSTIFICANTE">Justificante médico / personal</option>
+                                    <option value="REPORTE_MENSUAL">Reporte mensual de horas</option>
+                                    <option value="CONSTANCIA">Constancia oficial</option>
+                                    <option value="OTRO">Otro documento</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="docDescripcion" class="form-label small fw-bold">Descripción breve</label>
+                                <input type="text" id="docDescripcion" name="descripcion" class="form-control" placeholder="Ej: Reporte mes de noviembre" maxlength="250">
+                            </div>
+                            <div class="mb-3">
+                                <label for="docArchivo" class="form-label small fw-bold">Archivo (PDF, JPG o PNG · máx. 5 MB)</label>
+                                <input type="file" id="docArchivo" name="archivo" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+                            </div>
+                            <button type="submit" id="btnSubirDoc" class="btn btn-sigeb-primario w-100">Subir documento</button>
+                        </form>
+                    </section>
+
+                    <!-- Lista de documentos -->
+                    <section class="tarjeta-sigeb p-0 overflow-hidden">
+                        <div class="p-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 border-bottom">
+                            <div>
+                                <h3 class="fs-6 fw-bold mb-0 text-dark">Documentos registrados</h3>
+                                <p class="text-muted small mb-0" id="subtituloListaDocs">Cargando archivos…</p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <input type="text" id="filtroDocs" class="form-control form-control-sm" placeholder="Filtrar…" style="max-width:200px" hidden>
+                                <button type="button" id="btnRefrescarDocs" class="btn btn-sm btn-sigeb-secundario">Actualizar</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover tabla-docs mb-0">
+                                <thead>
+                                    <tr>
+                                        <th id="colMatriculaDoc" hidden>Matrícula</th>
+                                        <th>Archivo</th>
+                                        <th>Tipo</th>
+                                        <th>Estado</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cuerpoTablaDocs">
+                                    <tr><td colspan="5" class="text-center text-muted py-4">Cargando documentos…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="footer-sistema">
+                <span>SIGEB · Universidad Autónoma de Sinaloa</span>
+                <span>Ejido Ricardo Flores Magón · Servicio Social</span>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal motivo de rechazo -->
+    <div class="modal fade" id="modalRechazarDoc" tabindex="-1" aria-labelledby="modalRechazarDocTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:14px;border:1px solid #e3e8ef;">
+                <form id="formRechazarDoc">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold fs-6" id="modalRechazarDocTitulo">Rechazar documento</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="rechazarDocId">
+                        <p class="small text-muted mb-2" id="rechazarDocNombre"></p>
+                        <label for="rechazarDocMotivo" class="form-label small fw-bold">Motivo del rechazo</label>
+                        <textarea id="rechazarDocMotivo" class="form-control" rows="3" maxlength="300" placeholder="Ej: La imagen está borrosa o falta la firma del encargado." required></textarea>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-sm btn-sigeb-secundario" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" id="btnConfirmarRechazoDoc" class="btn btn-sm btn-danger">Confirmar rechazo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/sesion.js"></script>
+    <script src="/js/documentos.js"></script>
+</body>
+</html>

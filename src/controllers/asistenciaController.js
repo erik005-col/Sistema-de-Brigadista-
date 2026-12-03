@@ -80,9 +80,50 @@ exports.obtenerHistorialPropio = async (req, res) => {
 exports.listarBrigadistas = async (req, res) => {
     try {
         const brigadistas = await BrigadistaRepo.obtenerTodos();
-        return res.status(200).json(brigadistas);
+        const { horasBaseMes } = asistenciaService.leerConfigHoras();
+        const enriquecidos = await Promise.all(brigadistas.map(async b => {
+            const plain = b.toObject ? b.toObject() : { ...b };
+            plain.horasMesActual = await asistenciaService.calcularHorasMesActual(plain.matricula);
+            plain.horasBaseMes = horasBaseMes;
+            return plain;
+        }));
+        return res.status(200).json(enriquecidos);
     } catch (error) {
         console.error('Error al listar brigadistas:', error.message);
         return res.status(500).json({ error: 'No fue posible consultar el padrón de brigadistas.' });
+    }
+};
+
+exports.obtenerConfigHoras = (req, res) => {
+    return res.status(200).json(asistenciaService.leerConfigHoras());
+};
+
+exports.actualizarConfigHoras = (req, res) => {
+    const resultado = asistenciaService.guardarConfigHoras(req.body.horasBaseMes);
+    if (!resultado.exito) {
+        return res.status(400).json(resultado);
+    }
+    return res.status(200).json(resultado);
+};
+
+exports.listarDiscrepancias = async (req, res) => {
+    try {
+        const lista = await asistenciaService.obtenerDiscrepancias();
+        return res.status(200).json(lista);
+    } catch (error) {
+        console.error('Error al listar discrepancias:', error.message);
+        return res.status(500).json({ error: 'No fue posible consultar las discrepancias.' });
+    }
+};
+
+exports.revisarDiscrepancia = async (req, res) => {
+    try {
+        const revisadoPor = req.usuario?.correo || req.usuario?.identificador || 'asesora';
+        const actualizada = await asistenciaService.marcarDiscrepanciaRevisada(req.params.id, revisadoPor);
+        if (!actualizada) return res.status(404).json({ exito: false, mensaje: 'Discrepancia no encontrada.' });
+        return res.status(200).json({ exito: true, discrepancia: actualizada });
+    } catch (error) {
+        console.error('Error al revisar discrepancia:', error.message);
+        return res.status(500).json({ exito: false, mensaje: 'No fue posible actualizar la discrepancia.' });
     }
 };
