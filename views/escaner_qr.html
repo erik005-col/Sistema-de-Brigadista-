@@ -44,9 +44,14 @@
       clearTimeout(timer);
       ocultar('Reconectando con el servidor…');
       try {
+        if (typeof QRCode === 'undefined') {
+          ocultar('No se pudo cargar el generador del QR. Recarga la pagina y revisa tu conexion.');
+          timer = setTimeout(actualizar, 10000);
+          return;
+        }
         const respuesta = await fetch('/api/qr/generar', { cache: 'no-store' });
         const datos = await respuesta.json();
-        if (!respuesta.ok || !datos.exito || !datos.token) throw new Error();
+        if (!respuesta.ok || !datos.exito || !datos.token) throw new Error(datos.mensaje || 'El servidor no pudo generar el QR.');
         const url = new URL('/marcar', location.origin);
         url.searchParams.set('qr', datos.token);
         qr.replaceChildren();
@@ -55,8 +60,8 @@
         estado.textContent = 'Código vigente · se actualizará en 20 segundos';
         estado.classList.remove('fuera');
         timer = setTimeout(actualizar, 20000);
-      } catch {
-        ocultar('Reconectando con el servidor…');
+      } catch (error) {
+        ocultar(error.message || 'Reconectando con el servidor…');
         timer = setTimeout(actualizar, 3000);
       }
     }
