@@ -127,10 +127,10 @@ exports.editarBrigadista = async (req, res) => {
 
         const nuevaPassword = typeof req.body.password === 'string' ? req.body.password : '';
         if (nuevaPassword.length > 0) {
-            if (nuevaPassword.length < MIN_PASSWORD_LENGTH || nuevaPassword.length > 200) {
-                return res.status(400).json({ mensaje: `La nueva contraseña debe tener entre ${MIN_PASSWORD_LENGTH} y 200 caracteres.` });
+            if (nuevaPassword.length < MIN_TEMPORARY_PASSWORD_LENGTH || nuevaPassword.length > 200) {
+                return res.status(400).json({ mensaje: `La contraseña temporal debe tener entre ${MIN_TEMPORARY_PASSWORD_LENGTH} y 200 caracteres.` });
             }
-            cambiosUsuario.password = await hashPassword(nuevaPassword);
+            cambiosUsuario.password = await hashPassword(nuevaPassword, { minLength: MIN_TEMPORARY_PASSWORD_LENGTH });
         }
 
         const usuarioActualizado = await UsuarioRepo.actualizarPorMatricula(matricula, cambiosUsuario);
