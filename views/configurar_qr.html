@@ -68,6 +68,52 @@
                 <div class="row justify-content-center">
                     <div class="col-12 col-lg-8 text-center">
 
+                        <!-- Cartel Oficial Imprimible -->
+                        <div id="zonaImpresion" class="cartel-estacion-oficial text-center">
+                            <div class="cartel-encabezado">
+                                <div class="cartel-subtitulo">Sistema Integral de Brigadistas (SIGEB)</div>
+                                <h2 class="cartel-titulo" id="lblNombreEstacion">Ejido Ricardo Flores Magón</h2>
+                                <div class="cartel-distintivo">PUNTO OFICIAL DE CONTROL DE ASISTENCIA</div>
+                            </div>
+
+                            <p class="small text-secondary mb-3 px-3">
+                                Escanee este código QR con la plataforma web oficial SIGEB desde su navegador móvil para registrar su entrada y salida validada por geolocalización.
+                            </p>
+
+                            <div class="contenedor-qr-cartel">
+                                <div id="contenedorQrVisual" role="status" aria-live="polite">Cargando QR de la estación...</div>
+                            </div>
+                            <p class="mt-3 mb-0"><a class="btn btn-sigeb-primario" href="/escaner" target="_blank" rel="noopener">Abrir kiosco con QR rotativo</a></p>
+
+                            <div class="mt-2">
+                                <span class="text-uppercase small fw-bold text-secondary">Identificador Oficial Registrado:</span>
+                                <div id="lblCodigoEstacion" class="identificador-codigo">Cargando identificador...</div>
+                            </div>
+
+                            <div class="pie-cartel mt-4">
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <span class="fw-bold d-block">Geocerca Autorizada</span>
+                                        <span id="lblRadioPermitido">300 Metros</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="fw-bold d-block">Servicio Social</span>
+                                        <span>Ciclo 2026-2027</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de Acción Profesional (No imprimibles) -->
+                        <div class="d-flex justify-content-center gap-3 mt-4 no-imprimir">
+                            <button type="button" id="btnImprimir" class="btn btn-sigeb-primario px-4">
+                                Imprimir Cartel de Estación
+                            </button>
+                            <button type="button" id="btnDescargar" class="btn btn-sigeb-secundario px-4">
+                                Descargar Imagen (PNG)
+                            </button>
+                        </div>
+
                         <!-- Panel de Control Administrativo (No imprimible) -->
                         <div class="tarjeta-sigeb text-start mb-4 no-imprimir">
                             <div class="tarjeta-header-sigeb">
@@ -116,51 +162,7 @@
                             <div id="estadoUbicacionEstacion" class="small mt-2" role="status" aria-live="polite"></div>
                         </div>
 
-                        <!-- Cartel Oficial Imprimible -->
-                        <div id="zonaImpresion" class="cartel-estacion-oficial text-center">
-                            <div class="cartel-encabezado">
-                                <div class="cartel-subtitulo">Sistema Integral de Brigadistas (SIGEB)</div>
-                                <h2 class="cartel-titulo" id="lblNombreEstacion">Ejido Ricardo Flores Magón</h2>
-                                <div class="cartel-distintivo">PUNTO OFICIAL DE CONTROL DE ASISTENCIA</div>
-                            </div>
 
-                            <p class="small text-secondary mb-3 px-3">
-                                Escanee este código QR con la plataforma web oficial SIGEB desde su navegador móvil para registrar su entrada y salida validada por geolocalización.
-                            </p>
-
-                            <div class="contenedor-qr-cartel">
-                                <div id="contenedorQrVisual" role="status" aria-live="polite">Cargando QR de la estación...</div>
-                            </div>
-                            <p class="mt-3 mb-0"><a class="btn btn-sigeb-primario" href="/escaner" target="_blank" rel="noopener">Abrir kiosco con QR rotativo</a></p>
-
-                            <div class="mt-2">
-                                <span class="text-uppercase small fw-bold text-secondary">Identificador Oficial Registrado:</span>
-                                <div id="lblCodigoEstacion" class="identificador-codigo">Cargando identificador...</div>
-                            </div>
-
-                            <div class="pie-cartel mt-4">
-                                <div class="row text-center">
-                                    <div class="col-6">
-                                        <span class="fw-bold d-block">Geocerca Autorizada</span>
-                                        <span id="lblRadioPermitido">300 Metros</span>
-                                    </div>
-                                    <div class="col-6">
-                                        <span class="fw-bold d-block">Servicio Social</span>
-                                        <span>Ciclo 2026-2027</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Botones de Acción Profesional (No imprimibles) -->
-                        <div class="d-flex justify-content-center gap-3 mt-4 no-imprimir">
-                            <button type="button" id="btnImprimir" class="btn btn-sigeb-primario px-4">
-                                Imprimir Cartel de Estación
-                            </button>
-                            <button type="button" id="btnDescargar" class="btn btn-sigeb-secundario px-4">
-                                Descargar Imagen (PNG)
-                            </button>
-                        </div>
 
                     </div>
                 </div>
