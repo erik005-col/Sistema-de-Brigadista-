@@ -28,7 +28,8 @@ function badgeTipo(f) {
     const mapa = {
         JUSTIFICADA:    '<span class="badge-tipo badge-justificada">Justificada</span>',
         NO_JUSTIFICADA: '<span class="badge-tipo badge-no-justificada">No justificada</span>',
-        PERMISO:        '<span class="badge-tipo badge-permiso">Permiso</span>'
+        PERMISO:        '<span class="badge-tipo badge-permiso">Permiso</span>',
+        RETARDO:        '<span class="badge-tipo badge-revision">Retardo</span>'
     };
     return mapa[f.tipo] || `<span class="badge-tipo badge-no-justificada">${f.tipo || '—'}</span>`;
 }

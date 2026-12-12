@@ -6,7 +6,8 @@ const { FaltaRepo } = require('../models/dataStore');
 const TIPOS_VALIDOS = [
     'JUSTIFICADA',
     'NO_JUSTIFICADA',
-    'PERMISO'
+    'PERMISO',
+    'RETARDO'
 ];
 
 function validarFecha(fecha) {

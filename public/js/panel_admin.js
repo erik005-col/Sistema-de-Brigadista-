@@ -26,7 +26,7 @@ function renderFila(b) {
     const baseMes = Number(b.horasBaseMes) || 60;
     const pct = Math.min(100, Math.round((horas / requeridas) * 100));
     const claseRelleno = pct >= 100 ? 'completo' : '';
-    const extraMes = horasMes > baseMes ? ` <span class="text-success fw-semibold">(+${(horasMes - baseMes).toFixed(1)} extra)</span>` : '';
+    const detalleMes = `Base ${baseMes} + extras ${(Number(b.horasExtraMes) || 0).toFixed(1)} − descuentos ${(Number(b.descuentosMes) || 0).toFixed(1)}`;
     return `
         <tr data-busqueda="${(b.nombreCompleto + ' ' + b.matricula).toLowerCase()}">
             <td>
@@ -44,7 +44,7 @@ function renderFila(b) {
                 <div class="progreso-horas mb-1">
                     <div class="progreso-horas-relleno ${claseRelleno}" style="width:${pct}%"></div>
                 </div>
-                <div class="pct-label">Mes: <strong>${horasMes.toFixed(1)} / ${baseMes} hrs</strong>${extraMes}</div>
+                <div class="pct-label" title="${detalleMes}">Mes: <strong>${horasMes.toFixed(1)} hrs</strong> <span class="text-muted">(${detalleMes})</span></div>
                 <div class="pct-label">Total: ${horas.toFixed(1)} / ${requeridas} hrs (${pct}%)</div>
             </td>
             <td class="text-end">

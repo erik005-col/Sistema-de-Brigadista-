@@ -1,7 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-const { BrigadistaRepo, AsistenciaRepo } = require('../models/dataStore');
+const { BrigadistaRepo, AsistenciaRepo, FaltaRepo } = require('../models/dataStore');
 const qrService = require('./qrService');
 const { validarUbicacion, PRECISION_MAXIMA_METROS } = require('../utils/geoUtils');
 const {
@@ -17,12 +17,13 @@ const DISCREPANCIAS_FILE = path.join(DATA_DIR, 'discrepancias.json');
 const CONFIG_HORAS_FILE = path.join(DATA_DIR, 'config_horas.json');
 
 function leerConfigHoras() {
+    const mesActual = obtenerFechaActualSinaloa().slice(0, 7);
     try {
-        if (!fs.existsSync(CONFIG_HORAS_FILE)) return { horasBaseMes: 60 };
+        if (!fs.existsSync(CONFIG_HORAS_FILE)) return { mes: mesActual, horasBaseMes: 60 };
         const parsed = JSON.parse(fs.readFileSync(CONFIG_HORAS_FILE, 'utf-8') || '{}');
-        const base = Number(parsed.horasBaseMes);
-        return { horasBaseMes: Number.isFinite(base) && base > 0 ? base : 60 };
-    } catch { return { horasBaseMes: 60 }; }
+        const base = Number(parsed.meses?.[mesActual] ?? (parsed.mes === mesActual ? parsed.horasBaseMes : 60));
+        return { mes: mesActual, horasBaseMes: Number.isFinite(base) && base > 0 ? base : 60 };
+    } catch { return { mes: mesActual, horasBaseMes: 60 }; }
 }
 
 function guardarConfigHoras(horasBaseMes) {
@@ -30,11 +31,14 @@ function guardarConfigHoras(horasBaseMes) {
     if (!Number.isFinite(base) || base < 1 || base > 300) {
         return { exito: false, mensaje: 'Las horas base del mes deben estar entre 1 y 300.' };
     }
-    const config = { horasBaseMes: Math.round(base * 10) / 10, actualizadoEn: new Date().toISOString() };
+    const mes = obtenerFechaActualSinaloa().slice(0, 7);
     try {
         if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+        let anterior = {};
+        try { anterior = JSON.parse(fs.readFileSync(CONFIG_HORAS_FILE, 'utf-8') || '{}'); } catch {}
+        const config = { meses: { ...(anterior.meses || {}), [mes]: Math.round(base * 10) / 10 }, actualizadoEn: new Date().toISOString() };
         fs.writeFileSync(CONFIG_HORAS_FILE, JSON.stringify(config, null, 2), 'utf-8');
-        return { exito: true, config };
+        return { exito: true, config: { mes, horasBaseMes: config.meses[mes] } };
     } catch {
         return { exito: false, mensaje: 'No se pudo guardar la configuración de horas.' };
     }
@@ -43,10 +47,26 @@ function guardarConfigHoras(horasBaseMes) {
 async function calcularHorasMesActual(matricula) {
     const mesActual = obtenerFechaActualSinaloa().slice(0, 7); // YYYY-MM
     const registros = await AsistenciaRepo.obtenerPorMatricula(matricula, 200);
-    const total = registros
-        .filter(r => r.estadoJornada === 'COMPLETADA' && r.discrepancia !== true && String(r.fecha || '').startsWith(mesActual))
-        .reduce((s, r) => s + (Number(r.horasJornada) || 0), 0);
-    return Math.round(total * 100) / 100;
+    const jornadas = registros.filter(r => r.estadoJornada === 'COMPLETADA' && r.discrepancia !== true && String(r.fecha || '').startsWith(mesActual));
+    const horasEntreSemana = jornadas.reduce((s, r) => {
+        const [anio, mes, dia] = String(r.fecha).split('-').map(Number);
+        const diaSemana = new Date(Date.UTC(anio, mes - 1, dia)).getUTCDay();
+        return s + (diaSemana >= 1 && diaSemana <= 5 ? Number(r.horasJornada) || 0 : 0);
+    }, 0);
+    const incidencias = (await FaltaRepo.obtener(matricula)).filter(f => String(f.fecha || '').startsWith(mesActual));
+    const faltas = incidencias.filter(f => f.tipo === 'NO_JUSTIFICADA' && f.estadoJustificacion !== 'EN_REVISION').length;
+    const retardos = incidencias.filter(f => f.tipo === 'RETARDO').length;
+    const descuento = (faltas + Math.floor(retardos / 3)) * 10;
+    const { horasBaseMes } = leerConfigHoras();
+    const base = horasBaseMes + horasEntreSemana;
+    return {
+        horasBaseMes,
+        horasExtraMes: Math.round(horasEntreSemana * 100) / 100,
+        faltasMes: faltas,
+        retardosMes: retardos,
+        descuentosMes: descuento,
+        horasMesActual: Math.round(Math.max(0, base - descuento) * 100) / 100
+    };
 }
 
 function leerDiscrepancias() {

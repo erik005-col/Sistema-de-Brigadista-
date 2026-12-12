@@ -81,7 +81,7 @@
                         <div class="mb-3"><label for="nombreCompleto" class="form-label small fw-bold">Nombre completo</label><input id="nombreCompleto" name="nombreCompleto" class="form-control" maxlength="150" required></div>
                         <div class="mb-3"><label for="matricula" class="form-label small fw-bold">Matrícula</label><input id="matricula" name="matricula" class="form-control" maxlength="30" autocomplete="off" required></div>
                         <div class="mb-3"><label for="carrera" class="form-label small fw-bold">Carrera</label><input id="carrera" name="carrera" class="form-control" maxlength="160"></div>
-                        <div class="mb-3"><label for="password" class="form-label small fw-bold">Contraseña</label><input id="password" name="password" type="password" class="form-control" minlength="4" maxlength="200" autocomplete="new-password" required></div>
+                        <div class="mb-3"><label for="password" class="form-label small fw-bold">Contraseña inicial</label><input id="password" name="password" type="password" class="form-control" minlength="4" maxlength="200" autocomplete="new-password" required><div class="form-text">Contraseña temporal. El brigadista deberá cambiarla después por una de al menos 10 caracteres.</div></div>
                         <div id="mensajeAlta" class="alta-status" role="status" aria-live="polite"></div>
                         <button id="btnCrearUsuario" type="submit" class="btn-sigeb-primario w-100">Dar de alta</button>
                     </form>
@@ -148,7 +148,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="editPassword" class="form-label small fw-bold">Nueva contraseña <span class="text-muted fw-normal">(opcional)</span></label>
-                        <input type="password" id="editPassword" class="form-control" minlength="4" maxlength="200" autocomplete="new-password" placeholder="Dejar vacío para no cambiar">
+                        <input type="password" id="editPassword" class="form-control" minlength="10" maxlength="200" autocomplete="new-password" placeholder="Mínimo 10 caracteres; dejar vacío para no cambiar">
                     </div>
                     <div id="mensajeEditar" class="alta-status"></div>
                 </div>

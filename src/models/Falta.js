@@ -19,7 +19,7 @@ const faltaSchema = new mongoose.Schema({
     tipo: {
         type: String,
         required: true,
-        enum: ['JUSTIFICADA', 'NO_JUSTIFICADA', 'PERMISO']
+        enum: ['JUSTIFICADA', 'NO_JUSTIFICADA', 'PERMISO', 'RETARDO']
     },
     motivo: {
         type: String,

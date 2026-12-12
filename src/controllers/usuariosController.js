@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { BrigadistaRepo, UsuarioRepo } = require('../models/dataStore');
-const { hashPassword } = require('../utils/passwordUtils');
+const { hashPassword, MIN_PASSWORD_LENGTH, MIN_TEMPORARY_PASSWORD_LENGTH } = require('../utils/passwordUtils');
 
 exports.listar = async (req, res) => {
     try {
@@ -33,14 +33,14 @@ exports.crearBrigadista = async (req, res) => {
         if (!/^[A-Z0-9-]{3,30}$/.test(matricula)) {
             return res.status(400).json({ mensaje: 'La matrícula debe tener entre 3 y 30 letras, números o guiones.' });
         }
-        if (password.length < 4 || password.length > 200) {
-            return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 4 caracteres.' });
+        if (password.length < MIN_TEMPORARY_PASSWORD_LENGTH || password.length > 200) {
+            return res.status(400).json({ mensaje: `La contraseña inicial debe tener entre ${MIN_TEMPORARY_PASSWORD_LENGTH} y 200 caracteres. El brigadista deberá cambiarla después.` });
         }
         if (await UsuarioRepo.buscarPorIdentificador(matricula)) {
             return res.status(409).json({ mensaje: 'Ya existe una cuenta con esa matrícula.' });
         }
 
-        const hash = await hashPassword(password);
+        const hash = await hashPassword(password, { minLength: MIN_TEMPORARY_PASSWORD_LENGTH });
         const usuario = {
             id: crypto.randomUUID(),
             identificador: matricula.toLowerCase(),
@@ -71,7 +71,7 @@ exports.crearBrigadista = async (req, res) => {
         if (error && error.code === 11000) {
             return res.status(409).json({ mensaje: 'La matrícula o identificador ya está registrado.' });
         }
-        if (error && /al menos 10 caracteres/.test(error.message)) {
+        if (error && /contraseña debe contener entre/.test(error.message)) {
             return res.status(400).json({ mensaje: error.message });
         }
         console.error('Error al crear cuenta de brigadista:', error.message);
@@ -127,8 +127,8 @@ exports.editarBrigadista = async (req, res) => {
 
         const nuevaPassword = typeof req.body.password === 'string' ? req.body.password : '';
         if (nuevaPassword.length > 0) {
-            if (nuevaPassword.length < 4 || nuevaPassword.length > 200) {
-                return res.status(400).json({ mensaje: 'La nueva contraseña debe tener al menos 4 caracteres.' });
+            if (nuevaPassword.length < MIN_PASSWORD_LENGTH || nuevaPassword.length > 200) {
+                return res.status(400).json({ mensaje: `La nueva contraseña debe tener entre ${MIN_PASSWORD_LENGTH} y 200 caracteres.` });
             }
             cambiosUsuario.password = await hashPassword(nuevaPassword);
         }

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { generarToken, extraerTokenDeRequest, eliminarSesion } = require('../middlewares/authMiddleware');
-const { verifyPassword, hashPassword } = require('../utils/passwordUtils');
+const { verifyPassword, hashPassword, MIN_PASSWORD_LENGTH } = require('../utils/passwordUtils');
 const { UsuarioRepo, BrigadistaRepo } = require('../models/dataStore');
 
 const USUARIOS_FILE = process.env.SIGEB_USERS_FILE || path.join(__dirname, '../../data/usuarios.json');
@@ -128,8 +128,8 @@ exports.actualizarPerfil = async (req, res) => {
 
         const nuevaPassword = typeof req.body.password === 'string' ? req.body.password : '';
         if (nuevaPassword.length > 0) {
-            if (nuevaPassword.length < 4 || nuevaPassword.length > 200) {
-                return res.status(400).json({ exito: false, mensaje: 'La contraseña debe tener al menos 4 caracteres.' });
+            if (nuevaPassword.length < MIN_PASSWORD_LENGTH || nuevaPassword.length > 200) {
+                return res.status(400).json({ exito: false, mensaje: `La contraseña debe tener entre ${MIN_PASSWORD_LENGTH} y 200 caracteres.` });
             }
             cambios.password = await hashPassword(nuevaPassword);
         }

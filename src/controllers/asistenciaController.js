@@ -83,8 +83,8 @@ exports.listarBrigadistas = async (req, res) => {
         const { horasBaseMes } = asistenciaService.leerConfigHoras();
         const enriquecidos = await Promise.all(brigadistas.map(async b => {
             const plain = b.toObject ? b.toObject() : { ...b };
-            plain.horasMesActual = await asistenciaService.calcularHorasMesActual(plain.matricula);
-            plain.horasBaseMes = horasBaseMes;
+            const resumenMes = await asistenciaService.calcularHorasMesActual(plain.matricula);
+            Object.assign(plain, resumenMes, { horasBaseMes });
             return plain;
         }));
         return res.status(200).json(enriquecidos);

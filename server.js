@@ -33,6 +33,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // En modo demostración/vista previa no bloqueamos las rutas API si falta Mongo
 function exigirBaseDeDatosPersistente(req, res, next) {
+    // Cerrar sesión solo borra la cookie del navegador y sigue siendo posible sin MongoDB.
+    if (req.baseUrl === '/api/auth' && req.path === '/logout') return next();
     if (process.env.SIGEB_REQUIRE_MONGO === 'true' && mongoose.connection.readyState !== 1) {
         return res.status(503).json({
             exito: false,
@@ -43,12 +45,12 @@ function exigirBaseDeDatosPersistente(req, res, next) {
     next();
 }
 
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', exigirBaseDeDatosPersistente, authRoutes);
 app.use('/api/usuarios', exigirBaseDeDatosPersistente, usuariosRoutes);
 app.use('/api/asistencia', exigirBaseDeDatosPersistente, asistenciaRoutes);
 app.use('/api/qr', exigirBaseDeDatosPersistente, qrRoutes);
 app.use('/api/faltas', exigirBaseDeDatosPersistente, faltasRoutes);
-app.use('/api/documentos', documentosRoutes);
+app.use('/api/documentos', exigirBaseDeDatosPersistente, documentosRoutes);
 
 app.get('/health', (req, res) => {
     const baseDatosConectada = mongoose.connection.readyState === 1;
