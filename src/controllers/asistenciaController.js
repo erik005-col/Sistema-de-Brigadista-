@@ -77,6 +77,16 @@ exports.obtenerHistorialPropio = async (req, res) => {
     }
 };
 
+exports.obtenerResumenMesPropio = async (req, res) => {
+    try {
+        const resumen = await asistenciaService.obtenerDetalleMesActual(req.usuario.matricula);
+        return res.status(200).json(resumen);
+    } catch (error) {
+        console.error('Error al consultar el resumen mensual:', error.message);
+        return res.status(500).json({ error: 'No fue posible consultar las horas del mes.' });
+    }
+};
+
 exports.listarBrigadistas = async (req, res) => {
     try {
         const brigadistas = await BrigadistaRepo.obtenerTodos();

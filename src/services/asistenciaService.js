@@ -69,6 +69,15 @@ async function calcularHorasMesActual(matricula) {
     };
 }
 
+async function obtenerDetalleMesActual(matricula) {
+    const mes = obtenerFechaActualSinaloa().slice(0, 7);
+    const resumen = await calcularHorasMesActual(matricula);
+    const jornadas = (await AsistenciaRepo.obtenerPorMatricula(matricula, 500))
+        .filter(r => String(r.fecha || '').startsWith(mes))
+        .sort((a, b) => String(b.fechaHoraEntrada || '').localeCompare(String(a.fechaHoraEntrada || '')));
+    return { mes, ...resumen, jornadas };
+}
+
 function leerDiscrepancias() {
     try {
         if (!fs.existsSync(DISCREPANCIAS_FILE)) return [];
@@ -356,5 +365,6 @@ module.exports = {
     marcarDiscrepanciaRevisada,
     leerConfigHoras,
     guardarConfigHoras,
-    calcularHorasMesActual
+    calcularHorasMesActual,
+    obtenerDetalleMesActual
 };

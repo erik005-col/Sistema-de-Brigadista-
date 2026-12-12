@@ -28,6 +28,11 @@ async function cargarPerfil() {
         const esBrigadista = usuario.rol === 'BRIGADISTA';
         if (!esAsesora && !esBrigadista) { window.location.href = '/login'; return false; }
         endpointHistorial = esAsesora ? '/api/asistencia/historial' : '/api/asistencia/mi-historial';
+        const seccionMes = document.getElementById('seccionResumenMes');
+        if (seccionMes && esBrigadista) {
+            seccionMes.hidden = false;
+            cargarResumenMes();
+        }
         const titulo = document.getElementById('tituloHistorial');
         if (titulo) titulo.textContent = esAsesora ? 'Auditoría de registros' : 'Mi historial de asistencia';
         document.body.classList.add(esAsesora ? 'portal-asesora' : 'portal-brigadista');
@@ -55,6 +60,38 @@ async function cargarPerfil() {
     } catch {
         window.location.href = '/login';
         return false;
+    }
+}
+
+async function cargarResumenMes() {
+    const cuerpo = document.getElementById('jornadasMes');
+    try {
+        const respuesta = await fetch('/api/asistencia/mi-mes', { cache: 'no-store' });
+        const datos = await respuesta.json();
+        if (!respuesta.ok) throw new Error(datos.error || 'No se pudo cargar el mes.');
+        const mesFecha = new Date(`${datos.mes}-02T12:00:00`);
+        const titulo = document.getElementById('tituloResumenMes');
+        if (titulo) titulo.textContent = `Mis horas de ${mesFecha.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}`;
+        const total = document.getElementById('totalHorasMes');
+        if (total) total.textContent = `${Number(datos.horasMesActual || 0).toFixed(2)} h`;
+        const desglose = document.getElementById('desgloseHorasMes');
+        if (desglose) desglose.textContent = `Base ${Number(datos.horasBaseMes || 0).toFixed(2)} h + extras entre semana ${Number(datos.horasExtraMes || 0).toFixed(2)} h − descuentos ${Number(datos.descuentosMes || 0).toFixed(2)} h (${datos.faltasMes || 0} faltas, ${datos.retardosMes || 0} retardos).`;
+        if (!cuerpo) return;
+        if (!datos.jornadas?.length) {
+            const fila = document.createElement('tr');
+            const celda = document.createElement('td'); celda.colSpan = 5; celda.className = 'text-center text-muted'; celda.textContent = 'Todavía no hay jornadas registradas este mes.'; fila.appendChild(celda); cuerpo.replaceChildren(fila); return;
+        }
+        const fragmento = document.createDocumentFragment();
+        datos.jornadas.forEach(jornada => {
+            const fila = document.createElement('tr');
+            [jornada.fecha || '—', jornada.horaEntrada || '—', jornada.horaSalida || 'Pendiente', `${Number(jornada.horasJornada || 0).toFixed(2)} h`, jornada.estadoJornada === 'COMPLETADA' ? 'Completada' : 'En curso'].forEach(valor => {
+                const celda = document.createElement('td'); celda.textContent = valor; fila.appendChild(celda);
+            });
+            fragmento.appendChild(fila);
+        });
+        cuerpo.replaceChildren(fragmento);
+    } catch (error) {
+        if (cuerpo) { const fila = document.createElement('tr'); const celda = document.createElement('td'); celda.colSpan = 5; celda.className = 'text-center text-danger'; celda.textContent = error.message; fila.appendChild(celda); cuerpo.replaceChildren(fila); }
     }
 }
 

@@ -6,6 +6,7 @@ const { requerirAutenticacion } = require('../middlewares/authMiddleware');
 router.post('/registro', requerirAutenticacion(['BRIGADISTA']), asistenciaController.registrarAsistencia);
 router.get('/estado/me', requerirAutenticacion(['BRIGADISTA']), asistenciaController.obtenerEstadoBrigadista);
 router.get('/mi-historial', requerirAutenticacion(['BRIGADISTA']), asistenciaController.obtenerHistorialPropio);
+router.get('/mi-mes', requerirAutenticacion(['BRIGADISTA']), asistenciaController.obtenerResumenMesPropio);
 router.get('/historial', requerirAutenticacion(['ASESORA']), asistenciaController.obtenerHistorial);
 router.get('/brigadistas', requerirAutenticacion(['ASESORA']), asistenciaController.listarBrigadistas);
 router.get('/config-horas', requerirAutenticacion(['ASESORA', 'BRIGADISTA']), asistenciaController.obtenerConfigHoras);
