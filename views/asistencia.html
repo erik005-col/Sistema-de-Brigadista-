@@ -87,23 +87,36 @@
                 <section class="tarjeta-sigeb tarjeta-escaner escaner-principal" aria-labelledby="tituloEscanerPrincipal">
                     <div class="escaner-cabecera">
                         <div class="escaner-titulo"><span class="escaner-punto" aria-hidden="true"></span><div>
-                            <h1 id="tituloEscanerPrincipal">Escanea el c?digo QR</h1>
-                            <p class="escaner-estado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span id="textoEstadoCamara">Preparando c?mara...</span></p>
+                            <h1 id="tituloEscanerPrincipal">Escanea el c&oacute;digo QR</h1>
+                            <p class="escaner-estado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span id="textoEstadoCamara">Preparando c&aacute;mara...</span></p>
                         </div></div>
-                        <button type="button" class="btn-pildora" id="btnCambiarCamara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Cambiar c?mara</button>
+                        <button type="button" class="btn-pildora" id="btnCambiarCamara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Cambiar c&aacute;mara</button>
                     </div>
                     <div id="bannerProximoMarcaje" class="banner-accion-actual banner-entrada-pendiente escaner-estado-jornada">
                         <span id="badgeEstadoJornada" class="badge-jornada-estado estado-sin-jornada">Consultando jornada...</span>
                         <h2 id="lblTituloAccion" class="banner-titulo-accion">Preparando tu registro</h2>
-                        <p id="lblDetalleAccion" class="banner-instruccion-accion">Alinea el c?digo QR de la estaci?n dentro del recuadro.</p>
+                        <p id="lblDetalleAccion" class="banner-instruccion-accion">Alinea el c&oacute;digo QR de la estaci&oacute;n dentro del recuadro.</p>
                     </div>
-                    <div class="contenedor-visor-camara"><div id="lector-camara"></div><div class="reticula-escaner" aria-hidden="true"><div class="esquina-guia esquina-tl"></div><div class="esquina-guia esquina-tr"></div><div class="esquina-guia esquina-bl"></div><div class="esquina-guia esquina-br"></div><div class="linea-laser"></div></div><span class="visor-leyenda">Coloca aqu? el QR de la estaci?n</span></div>
-                    <div id="estadoUbicacion" class="estado-ubicacion estado-ubicacion-espera" role="status" aria-live="polite">Preparando ubicaci?n...</div>
-                    <div class="escaner-pie"><div class="escaner-ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>El registro se confirma al leer el QR y validar tu ubicaci?n.</span></div><button type="button" class="enlace-reiniciar" id="btnReiniciarCamara" title="Reiniciar c?mara">Reiniciar</button></div>
+                    <div class="contenedor-visor-camara"><div id="lector-camara"></div><div class="reticula-escaner" aria-hidden="true"><div class="esquina-guia esquina-tl"></div><div class="esquina-guia esquina-tr"></div><div class="esquina-guia esquina-bl"></div><div class="esquina-guia esquina-br"></div><div class="linea-laser"></div></div><span class="visor-leyenda">Coloca aqu&iacute; el QR de la estaci&oacute;n</span></div>
+                    <div id="estadoUbicacion" class="estado-ubicacion estado-ubicacion-espera" role="status" aria-live="polite">Preparando ubicaci&oacute;n...</div>
+                    <div class="escaner-pie"><div class="escaner-ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>El registro se confirma al leer el QR y validar tu ubicaci&oacute;n.</span></div><button type="button" class="enlace-reiniciar" id="btnReiniciarCamara" title="Reiniciar c&aacute;mara">Reiniciar</button></div>
                     <div id="contenedorResultado" aria-live="polite"></div>
                     <div class="escaner-enlaces"><a href="/mi-historial">Ver mis horas y registros</a><a href="/perfil">Mi perfil</a></div>
                 </section>
-                <div class="visually-hidden" aria-hidden="true"><span id="bienvenidaNombre"></span><span id="lblFechaActual"></span><span id="lblNombreCompleto"></span><span id="lblEstatusBrigadista"></span><span id="lblMatriculaTexto"></span><span id="lblCarreraBrigadista"></span><span id="avatarPrincipal"></span><span id="lblPorcentajeHoras"></span><span id="lblProgresoHorasTexto"></span><span id="lblHorasRestantes"></span><div id="barraRellenoHoras"></div></div>
+                <section class="perfil-brigadista-card perfil-escaner" aria-label="Mi perfil de brigadista">
+                    <div class="brigadista-datos">
+                        <div class="brigadista-avatar" id="avatarPrincipal">--</div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <h2 class="brigadista-nombre" id="lblNombreCompleto">Cargando perfil...</h2>
+                                <span class="badge bg-success" id="lblEstatusBrigadista">---</span>
+                            </div>
+                            <p class="brigadista-carrera"><span id="lblCarreraBrigadista">Servicio Social</span> &middot; Matr&iacute;cula: <strong class="brigadista-matricula-badge" id="lblMatriculaTexto">---</strong></p>
+                        </div>
+                    </div>
+                    <div class="text-end text-white-50 small"><span>Programa Institucional:</span><div class="fw-bold text-white">Servicio Social 2026-2027-I</div></div>
+                </section>
+                <div class="visually-hidden" aria-hidden="true"><span id="bienvenidaNombre"></span><span id="lblFechaActual"></span><span id="lblPorcentajeHoras"></span><span id="lblProgresoHorasTexto"></span><span id="lblHorasRestantes"></span><div id="barraRellenoHoras"></div></div>
             </main>
 
         </div>
