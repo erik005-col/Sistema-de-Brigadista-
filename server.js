@@ -81,6 +81,10 @@ app.get('/configuracion-qr', requerirAutenticacion(['ASESORA']), (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'configurar_qr.html'));
 });
 
+app.get('/punto-control', requerirAutenticacion(['ASESORA']), (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'configurar_qr.html'));
+});
+
 app.get('/historial', requerirAutenticacion(['ASESORA']), (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'historial.html'));
 });

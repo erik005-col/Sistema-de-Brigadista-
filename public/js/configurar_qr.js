@@ -45,20 +45,19 @@ function configurarBotones() {
 
 async function cargarCodigoQrOficial() {
     try {
-        const respuesta = await fetch('/api/qr/oficial');
-        if (!respuesta.ok) throw new Error(respuesta.status === 404 ? '404: No existe QR activo.' : 'Error al obtener código oficial.');
-        const json = await respuesta.json();
-        
+        const respuesta = await fetch('/api/qr/oficial', { cache: 'no-store' });
+        const json = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) {
+            if (respuesta.status === 404) return mostrarQrDesactivado();
+            throw new Error(json.mensaje || `No se pudo cargar el QR (HTTP ${respuesta.status}).`);
+        }
         if (json.exito && json.datos) {
             codigoActual = json.datos.codigo;
             actualizarVistaCartel(json.datos);
             renderizarQr(json.datos.codigo);
-        } else {
-            mostrarQrDesactivado();
-        }
+        } else mostrarQrDesactivado();
     } catch (err) {
-        if (err.message.includes('404')) mostrarQrDesactivado();
-        else console.error('Error cargando QR oficial:', err);
+        mostrarQrError(err.message || 'No fue posible conectar con el servidor para cargar el QR.');
     }
 }
 
@@ -86,9 +85,22 @@ function configurarMenuMovil() {
 function mostrarQrDesactivado() {
     codigoActual = '';
     const contenedor = document.getElementById('contenedorQrVisual');
-    if (contenedor) contenedor.textContent = 'No hay un código QR activo.';
+    if (contenedor) contenedor.textContent = 'No hay un QR activo. Pulsa Generar QR oficial para crear uno.';
     const codigo = document.getElementById('lblCodigoEstacion');
-    if (codigo) codigo.textContent = 'Sin código activo';
+    if (codigo) codigo.textContent = 'Sin codigo activo';
+    const renovar = document.getElementById('btnRenovarQR');
+    if (renovar) renovar.textContent = 'Generar QR oficial';
+    const descargar = document.getElementById('btnDescargar');
+    if (descargar) descargar.disabled = true;
+}
+
+function mostrarQrError(mensaje) {
+    const contenedor = document.getElementById('contenedorQrVisual');
+    if (contenedor) { contenedor.textContent = mensaje; contenedor.classList.add('text-danger', 'small', 'p-3'); }
+    const codigo = document.getElementById('lblCodigoEstacion');
+    if (codigo) codigo.textContent = 'No se pudo cargar';
+    const descargar = document.getElementById('btnDescargar');
+    if (descargar) descargar.disabled = true;
 }
 
 function actualizarVistaCartel(datos) {
@@ -181,35 +193,23 @@ async function guardarUbicacionEstacion() {
 function renderizarQr(textoCodigo) {
     const contenedor = document.getElementById('contenedorQrVisual');
     if (!contenedor) return;
-
+    if (typeof QRCode === 'undefined') return mostrarQrError('No se pudo cargar el generador del QR. Recarga la pagina o revisa tu conexion.');
     contenedor.innerHTML = '';
-    new QRCode(contenedor, {
-        text: textoCodigo,
-        width: 200,
-        height: 200,
-        colorDark: '#0f2a4a',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.H
-    });
+    contenedor.classList.remove('text-danger', 'small', 'p-3');
+    new QRCode(contenedor, { text: textoCodigo, width: 200, height: 200, colorDark: '#0f2a4a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+    const descargar = document.getElementById('btnDescargar');
+    if (descargar) descargar.disabled = false;
 }
 
 function descargarCodigoQRPng() {
     const img = document.querySelector('#contenedorQrVisual img');
-    if (img && img.src) {
-        const enlace = document.createElement('a');
-        enlace.href = img.src;
-        enlace.download = `SIGEB_Estacion_${codigoActual || 'Oficial'}.png`;
-        enlace.click();
-        return;
-    }
-
     const canvas = document.querySelector('#contenedorQrVisual canvas');
-    if (canvas) {
-        const enlace = document.createElement('a');
-        enlace.href = canvas.toDataURL('image/png');
-        enlace.download = `SIGEB_Estacion_${codigoActual || 'Oficial'}.png`;
-        enlace.click();
-    }
+    const imagen = img?.src || (canvas ? canvas.toDataURL('image/png') : '');
+    if (!imagen) return mostrarToastQR('Todavia no hay un QR disponible para descargar.', 'error');
+    const enlace = document.createElement('a');
+    enlace.href = imagen;
+    enlace.download = `SIGEB_Estacion_${codigoActual || 'Oficial'}.png`;
+    enlace.click();
 }
 
 function mostrarToastQR(mensaje, tipo = 'exito') {
@@ -283,6 +283,8 @@ async function solicitarRenovacionQr() {
             codigoActual = datos.datos.codigo;
             actualizarVistaCartel(datos.datos);
             renderizarQr(datos.datos.codigo);
+            const renovar = document.getElementById('btnRenovarQR');
+            if (renovar) renovar.textContent = 'Renovar identificador';
             mostrarToastQR('Código QR oficial renovado exitosamente.', 'exito');
         } else {
             mostrarToastQR('No fue posible renovar el código: ' + (datos.mensaje || 'Error interno'), 'error');
